@@ -12,6 +12,7 @@
 
 - Trailing period only if multi-sentence comment.
 - Avoid comments. If one is absolutely necessary, it should be a single line explaining **"why"** rather than **"what"**.
+- Never comment in-progress state, steps or sequencing e.g. `// Step 2 of 5`, `// Next, ...` etc.
 - Whenever an example is provided for some new implementation, do not mention it in the new implementation's comments. That example (in most cases) is completely unrelated to the new implementation & that information is trivial.
 - Consistent commenting should be used (same for docstrings).
   - Pick existing comment conventions from the codebase.
@@ -256,6 +257,7 @@ Classes often require asynchronous initialization, whereas constructors are inhe
 - Use explicit types instead of `var`.
 - Omit the type for `final` locals.
 - Use pattern matching wherever it makes the code better.
+- All file or disk I/O must go through `file_system.dart` from `package:safe_local_storage` & use its `_`-suffixed wrappers e.g. `exists_`, `readAsString_`, `write_` etc. instead of `dart:io` counterparts.
 - Exceptions & stacktraces are logged with `debugPrint` inside `catch` blocks:
 
 ```dart
