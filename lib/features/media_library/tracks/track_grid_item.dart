@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:adaptive_layouts/adaptive_layouts.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:media_library/media_library.dart';
 
 import 'package:harmonoid/mappers/track.dart';

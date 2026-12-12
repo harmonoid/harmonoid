@@ -1,5 +1,5 @@
 import 'package:adaptive_layouts/adaptive_layouts.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:harmonoid/core/media_player/media_player.dart';
@@ -76,7 +76,9 @@ class _DesktopNowPlayingPlaylistState extends State<DesktopNowPlayingPlaylist> w
                     color: Colors.transparent,
                     child: ReorderableListView.builder(
                       buildDefaultDragHandles: false,
-                      onReorder: (from, to) {
+                      onReorderItem: (from, to) {
+                        // Undo the framework correction: media_kit move takes the raw index.
+                        if (from <= to) to++;
                         if (from != to) {
                           if (mediaPlayer.state.mixOffset != null) {
                             final mixOffset = mediaPlayer.state.mixOffset!;

@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:ui';
+
 import 'package:adaptive_layouts/adaptive_layouts.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:identity/identity.dart';
@@ -564,7 +565,9 @@ class M2MobileNowPlayingBarState extends State<M2MobileNowPlayingBar> {
                 return ReorderableListView.builder(
                   onReorderStart: (_) => _panelController.scrollingEnabledAllowed = false,
                   onReorderEnd: (_) => _panelController.scrollingEnabledAllowed = true,
-                  onReorder: (from, to) {
+                  onReorderItem: (from, to) {
+                    // Undo the framework correction: media_kit move takes the raw index.
+                    if (from <= to) to++;
                     int fromPlayable = from + diff;
                     int toPlayable = to + diff;
 

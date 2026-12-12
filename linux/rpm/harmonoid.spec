@@ -3,7 +3,7 @@ Version:    0.3.40
 Release:    1
 Summary:    Beautiful music player for desktop & mobile
 License:    EULA
-Requires:   mpv, mpv-libs-devel, xdg-desktop-portal
+Requires:   alsa-lib >= 1.0.27, glibc >= 2.35, libgcc, pulseaudio-libs >= 0.99.4, xdg-desktop-portal
 Recommends: xdg-desktop-portal-gtk
 AutoReqProv: no
 

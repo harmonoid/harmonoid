@@ -1,7 +1,8 @@
 import 'dart:io';
 import 'package:adaptive_layouts/adaptive_layouts.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
-import 'package:flutter/material.dart' hide Intent;
+import 'package:material_ui/material_ui.dart' hide Intent;
 import 'package:flutter/services.dart';
 import 'package:identity/identity.dart';
 import 'package:media_kit/media_kit.dart';
@@ -75,6 +76,14 @@ Future<void> main(List<String> args) async {
         DeviceOrientation.portraitUp,
         DeviceOrientation.portraitDown,
       ]);
+    }
+    if (Platform.isMacOS) {
+      try {
+        await FilePicker.skipEntitlementsChecks();
+      } catch (exception, stacktrace) {
+        debugPrint(exception.toString());
+        debugPrint(stacktrace.toString());
+      }
     }
     if (Platform.isLinux || Platform.isMacOS || Platform.isWindows) {
       await WindowPlus.ensureInitialized(

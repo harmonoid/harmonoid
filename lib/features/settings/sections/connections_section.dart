@@ -1,7 +1,7 @@
 import 'package:adaptive_layouts/adaptive_layouts.dart';
 import 'package:connections/connections.dart';
 import 'package:discord_social_sdk/discord_social_sdk.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -232,7 +232,7 @@ class _ConnectionsSectionState extends State<ConnectionsSection> {
               _kLastFmSvg,
               width: 24.0,
               height: 24.0,
-              color: Theme.of(context).colorScheme.onPrimaryContainer,
+              colorFilter: ColorFilter.mode(Theme.of(context).colorScheme.onPrimaryContainer, BlendMode.srcIn),
             ),
           ),
           title: 'Last.fm',
@@ -245,7 +245,7 @@ class _ConnectionsSectionState extends State<ConnectionsSection> {
               _kListenBrainzSvg,
               width: 24.0,
               height: 24.0,
-              color: Theme.of(context).colorScheme.onPrimaryContainer,
+              colorFilter: ColorFilter.mode(Theme.of(context).colorScheme.onPrimaryContainer, BlendMode.srcIn),
             ),
           ),
           title: 'ListenBrainz',
@@ -258,7 +258,7 @@ class _ConnectionsSectionState extends State<ConnectionsSection> {
               _kDiscordSvg,
               width: 24.0,
               height: 24.0,
-              color: Theme.of(context).colorScheme.onPrimaryContainer,
+              colorFilter: ColorFilter.mode(Theme.of(context).colorScheme.onPrimaryContainer, BlendMode.srcIn),
             ),
           ),
           title: 'Discord',

@@ -5,11 +5,9 @@ import 'dart:ui';
 import 'package:adaptive_layouts/adaptive_layouts.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart' hide CarouselView, CarouselController, ReorderableDragStartListener;
+import 'package:material_ui/material_ui.dart' hide CarouselView, CarouselController, ReorderableDragStartListener;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:m3_expressive_shapes/rounded_polygon_border.dart';
-import 'package:m3_expressive_shapes/shapes/material_shapes.dart';
 import 'package:syncfusion_flutter_core/theme.dart';
 import 'package:syncfusion_flutter_sliders/sliders.dart';
 
@@ -162,8 +160,8 @@ class RippleSurfaceState extends State<RippleSurface> {
           return Stack(
             alignment: const FractionalOffset(0.5, 0.3),
             children: [
-              if (_background != null) _background!,
-              if (_ripple != null) _ripple!,
+              ?_background,
+              ?_ripple,
             ],
           );
         },
@@ -298,7 +296,7 @@ class HoverActionsState extends State<HoverActions> {
                                 duration: Theme.of(context).extension<AnimationDuration>()?.medium ?? Duration.zero,
                                 decoration: ShapeDecoration(
                                   color: Theme.of(context).colorScheme.primaryContainer,
-                                  shape: RoundedPolygonBorder(polygon: _hoveredAction == i ? MaterialShapes.sunny : MaterialShapes.circle),
+                                  shape: MaterialShapeBorder(shape: _hoveredAction == i ? MaterialShapes.sunny : MaterialShapes.circle),
                                 ),
                                 child: Tooltip(
                                   message: e.label,

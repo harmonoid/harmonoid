@@ -2,7 +2,7 @@
 import 'package:adaptive_layouts/adaptive_layouts.dart';
 import 'package:dynamic_color/src/corepalette_to_colorscheme.dart';
 import 'package:dynamic_color/src/dynamic_color_plugin.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'package:harmonoid/state/theme/models/theme_accent_color.dart';

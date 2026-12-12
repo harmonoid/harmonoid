@@ -20,10 +20,10 @@
 /// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 /// SOFTWARE.
 
-// ignore_for_file: deprecated_member_use, constant_identifier_names
+// ignore_for_file: constant_identifier_names
 
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef MiniPlayerBuilder = Widget Function(double height, double percentage);
 typedef DismissCallback = void Function(double percentage);
@@ -252,7 +252,7 @@ class MiniPlayerState extends State<MiniPlayer> with TickerProviderStateMixin {
     }
   }
 
-  void _animateToHeight(final double h, {Duration? duration}) {
+  void _animateToHeight(double h, {Duration? duration}) {
     if (_animationController == null) return;
     final startHeight = _dragHeight;
     if (duration != null) {

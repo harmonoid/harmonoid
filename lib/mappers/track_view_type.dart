@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:harmonoid/features/media_library/tracks/models/track_view_type.dart';
 import 'package:harmonoid/localization/localization.dart';

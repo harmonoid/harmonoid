@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:adaptive_layouts/adaptive_layouts.dart';
-import 'package:flutter/material.dart' hide Intent;
+import 'package:material_ui/material_ui.dart' hide Intent;
 import 'package:go_router/go_router.dart';
 import 'package:identity/identity.dart';
 import 'package:media_library/media_library.dart';

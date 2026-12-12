@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:adaptive_layouts/adaptive_layouts.dart';
 import 'package:collection/collection.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:harmonoid/features/now_playing/state/now_playing_color_palette_notifier.dart';

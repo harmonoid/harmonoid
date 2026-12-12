@@ -1,6 +1,6 @@
-// ignore_for_file: deprecated_member_use, invalid_use_of_protected_member
+// ignore_for_file: invalid_use_of_protected_member
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:media_library/media_library.dart';
 import 'package:provider/provider.dart';
 
@@ -61,19 +61,26 @@ class MobileMediaLibraryGridSpanButton extends StatelessWidget {
           builder: (context) => SimpleDialog(
             title: Text(title),
             children: [
-              for (int i = 0; i <= 4; i++)
-                RadioListTile<int?>(
-                  value: i,
-                  groupValue: groupValue,
-                  onChanged: (value) {
-                    final mediaLibrary = context.read<MediaLibrary>();
-                    onChanged(value).then((_) => Navigator.of(context).pop()).then((_) => mediaLibrary.notify());
-                  },
-                  title: Text(
-                    i == 0 ? '#' : i.toString(),
-                    style: isDesktop ? Theme.of(context).textTheme.bodyLarge : null,
-                  ),
+              RadioGroup<int?>(
+                groupValue: groupValue,
+                onChanged: (value) {
+                  final mediaLibrary = context.read<MediaLibrary>();
+                  onChanged(value).then((_) => Navigator.of(context).pop()).then((_) => mediaLibrary.notify());
+                },
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (int i = 0; i <= 4; i++)
+                      RadioListTile<int?>(
+                        value: i,
+                        title: Text(
+                          i == 0 ? '#' : i.toString(),
+                          style: isDesktop ? Theme.of(context).textTheme.bodyLarge : null,
+                        ),
+                      ),
+                  ],
                 ),
+              ),
             ],
           ),
         );

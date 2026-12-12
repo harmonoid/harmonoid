@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:adaptive_layouts/adaptive_layouts.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:go_router/go_router.dart';
@@ -386,27 +386,27 @@ Future<T?> showSelection<T>(
                     keyName: 'selection-scroll-controller',
                     builder: (context, controller) => SingleChildScrollView(
                       controller: controller,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: values
-                            .map(
-                              (value) => ListItem(
-                                leading:
-                                    leading?.call(value) ??
-                                    (radio
-                                        ? Radio(
-                                            value: value,
-                                            groupValue: result ?? selected,
-                                            onChanged: set,
-                                          )
-                                        : null),
-                                trailing: trailing?.call(value),
-                                onTap: () => set(value),
-                                title: text(value),
-                              ),
-                            )
-                            .toList(),
+                      child: RadioGroup<T>(
+                        groupValue: result ?? selected,
+                        onChanged: set,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: values
+                              .map(
+                                (value) => ListItem(
+                                  leading:
+                                      leading?.call(value) ??
+                                      (radio
+                                          ? Radio(value: value)
+                                          : null),
+                                  trailing: trailing?.call(value),
+                                  onTap: () => set(value),
+                                  title: text(value),
+                                ),
+                              )
+                              .toList(),
+                        ),
                       ),
                     ),
                   ),
@@ -605,5 +605,5 @@ Future<File?> saveFile({
     allowedExtensions: allowedExtensions,
   );
   if (path == null) return null;
-  return File(path);
+  return File.fromUri(path);
 }

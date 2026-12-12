@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:ui';
+
 import 'package:adaptive_layouts/adaptive_layouts.dart';
-import 'package:flutter/material.dart' hide CarouselView;
+import 'package:material_ui/material_ui.dart' hide CarouselView;
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:identity/identity.dart';
-import 'package:m3_expressive_shapes/m3_expressive_shapes.dart';
 import 'package:measure_size/measure_size.dart';
 import 'package:media_library/media_library.dart';
 import 'package:provider/provider.dart';
@@ -546,7 +546,9 @@ class M3MobileNowPlayingBarState extends State<M3MobileNowPlayingBar> {
                 return ReorderableListView.builder(
                   onReorderStart: (_) => _panelController.scrollingEnabledAllowed = false,
                   onReorderEnd: (_) => _panelController.scrollingEnabledAllowed = true,
-                  onReorder: (from, to) {
+                  onReorderItem: (from, to) {
+                    // Undo the framework correction: media_kit move takes the raw index.
+                    if (from <= to) to++;
                     int fromPlayable = from + diff;
                     int toPlayable = to + diff;
 
@@ -703,7 +705,7 @@ class Controls extends StatelessWidget {
                     duration: const Duration(milliseconds: 500),
                     decoration: ShapeDecoration(
                       color: nowPlayingColors.foreground,
-                      shape: RoundedPolygonBorder(polygon: mediaPlayer.state.playing ? MaterialShapes.sunny : MaterialShapes.square),
+                      shape: MaterialShapeBorder(shape: mediaPlayer.state.playing ? MaterialShapes.sunny : MaterialShapes.square),
                     ),
                     child: Tooltip(
                       message: mediaPlayer.state.playing ? Localization.instance.PAUSE : Localization.instance.PLAY,

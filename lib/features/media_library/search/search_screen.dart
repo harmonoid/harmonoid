@@ -1,5 +1,5 @@
 import 'package:adaptive_layouts/adaptive_layouts.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:media_library/media_library.dart';
 import 'package:provider/provider.dart';
@@ -83,7 +83,7 @@ class SearchScreenState extends State<SearchScreen> with ScrollControllerMixin {
 
   @override
   Widget build(BuildContext context) {
-    mediaLibrarySearchViewVisible = TickerMode.of(context);
+    mediaLibrarySearchViewVisible = TickerMode.valuesOf(context).enabled;
     if (widget.query.isEmpty) {
       return const SearchBanner();
     }

@@ -1,5 +1,5 @@
 import 'package:adaptive_layouts/adaptive_layouts.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher_string.dart';
@@ -260,7 +260,7 @@ class _AboutScreenState extends State<AboutScreen> {
           backgroundColor: Colors.transparent,
           child: SvgPicture.string(
             kGitHubSvg,
-            color: Theme.of(context).iconTheme.color,
+            colorFilter: Theme.of(context).iconTheme.color == null ? null : ColorFilter.mode(Theme.of(context).iconTheme.color!, BlendMode.srcIn),
             width: 24.0,
             height: 24.0,
           ),
@@ -353,7 +353,7 @@ class _AboutScreenState extends State<AboutScreen> {
           backgroundColor: Colors.transparent,
           child: SvgPicture.string(
             kGitHubSvg,
-            color: Theme.of(context).iconTheme.color,
+            colorFilter: Theme.of(context).iconTheme.color == null ? null : ColorFilter.mode(Theme.of(context).iconTheme.color!, BlendMode.srcIn),
             width: 24.0,
             height: 24.0,
           ),
@@ -366,7 +366,7 @@ class _AboutScreenState extends State<AboutScreen> {
           backgroundColor: Colors.transparent,
           child: SvgPicture.string(
             kXSvg,
-            color: Theme.of(context).iconTheme.color,
+            colorFilter: Theme.of(context).iconTheme.color == null ? null : ColorFilter.mode(Theme.of(context).iconTheme.color!, BlendMode.srcIn),
             width: 24.0,
             height: 24.0,
           ),

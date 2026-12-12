@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:identity/identity.dart';
 import 'package:media_library/media_library.dart' hide FileSystemMediaLibrary;
@@ -133,7 +133,7 @@ class TrackMenuProvider {
   }
 
   Future<void> share() async {
-    await Share.shareXFiles([XFile(track.uri)], subject: track.shareSubject);
+    await SharePlus.instance.share(ShareParams(files: [XFile(track.uri)], subject: track.shareSubject));
   }
 
   Future<void> showInFileManager() async {

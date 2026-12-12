@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:media_library/media_library.dart' hide MediaLibrary, FileSystemMediaLibrary;
 import 'package:path/path.dart';
@@ -302,11 +302,8 @@ class MediaLibrarySection extends StatelessWidget {
                       child: ReorderableListView.builder(
                         shrinkWrap: true,
                         buildDefaultDragHandles: false,
-                        onReorder: (from, to) {
+                        onReorderItem: (from, to) {
                           setState(() {
-                            if (from < to) {
-                              to -= 1;
-                            }
                             final tab = all.removeAt(from);
                             all.insert(to, tab);
                           });

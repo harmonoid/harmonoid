@@ -1,6 +1,6 @@
 import 'dart:math';
 import 'package:adaptive_layouts/adaptive_layouts.dart';
-import 'package:flutter/material.dart' hide Intent;
+import 'package:material_ui/material_ui.dart' hide Intent;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';

@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:adaptive_layouts/adaptive_layouts.dart';
-import 'package:flutter/material.dart' hide Intent;
+import 'package:material_ui/material_ui.dart' hide Intent;
 
 import 'package:harmonoid/core/configuration/configuration.dart';
 import 'package:harmonoid/core/intent.dart';

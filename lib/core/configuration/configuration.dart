@@ -3,7 +3,7 @@ import 'package:adaptive_layouts/adaptive_layouts.dart';
 import 'package:collection/collection.dart';
 import 'package:ffi/ffi.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:connections/connections.dart';
 import 'package:discord_social_sdk/discord_social_sdk.dart';
 import 'package:media_library/media_library.dart';

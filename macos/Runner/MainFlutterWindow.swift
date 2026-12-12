@@ -1,5 +1,6 @@
 import Cocoa
 import FlutterMacOS
+import UniformTypeIdentifiers
 import window_plus
 
 class MainFlutterWindow: NSWindow {
@@ -81,7 +82,10 @@ class MainFlutterWindow: NSWindow {
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         if (!allowedFileTypes.isEmpty) {
-            panel.allowedFileTypes = allowedFileTypes
+            let allowedContentTypes = allowedFileTypes.compactMap { UTType(filenameExtension: $0) }
+            if (!allowedContentTypes.isEmpty) {
+                panel.allowedContentTypes = allowedContentTypes
+            }
         }
         if (panel.runModal() == NSApplication.ModalResponse.OK) {
             value = panel.urls.first?.path

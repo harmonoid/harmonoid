@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 import 'package:adaptive_layouts/adaptive_layouts.dart';
-import 'package:flutter/material.dart' hide Intent;
+import 'package:material_ui/material_ui.dart' hide Intent;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:identity/identity.dart';
@@ -193,6 +193,10 @@ class HarmonoidAppState extends State<HarmonoidApp> with WidgetsBindingObserver 
                 child: MouseNavigationListener(
                   child: MaterialApp.router(
                     scrollBehavior: const DefaultScrollBehavior(),
+                    builder: (BuildContext context, Widget? child) {
+                      // ignore: deprecated_member_use
+                      return MaterialUiCompatibilityBridge(child: child!);
+                    },
                     debugShowCheckedModeBanner: false,
                     theme: themeNotifier.theme,
                     darkTheme: themeNotifier.darkTheme,

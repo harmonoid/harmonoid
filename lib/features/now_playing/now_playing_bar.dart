@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:harmonoid/features/now_playing/desktop/desktop_now_playing_bar.dart';
 import 'package:harmonoid/features/now_playing/mobile/mobile_now_playing_bar.dart';

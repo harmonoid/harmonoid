@@ -1,8 +1,6 @@
 import 'package:adaptive_layouts/adaptive_layouts.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:m3_expressive_shapes/rounded_polygon_border.dart';
-import 'package:m3_expressive_shapes/shapes/material_shapes.dart';
 import 'package:media_library/media_library.dart';
 import 'package:provider/provider.dart';
 
@@ -294,7 +292,7 @@ class Controls extends StatelessWidget {
                     duration: Theme.of(context).extension<AnimationDuration>()?.medium ?? Duration.zero,
                     decoration: ShapeDecoration(
                       color: nowPlayingColors.foreground,
-                      shape: RoundedPolygonBorder(polygon: mediaPlayer.state.playing ? MaterialShapes.sunny : MaterialShapes.square),
+                      shape: MaterialShapeBorder(shape: mediaPlayer.state.playing ? MaterialShapes.sunny : MaterialShapes.square),
                     ),
                     child: Tooltip(
                       message: mediaPlayer.state.playing ? Localization.instance.PAUSE : Localization.instance.PLAY,

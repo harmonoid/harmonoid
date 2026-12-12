@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:collection/collection.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/widgets.dart';
@@ -145,7 +146,7 @@ class TagEditorNotifier extends ChangeNotifier {
 
   Future<void> exportCover() async {
     if (cover == null) return;
-    await FilePicker.saveFile(
+    await saveFile(
       fileName: '${const Uuid().v4()}.${cover!.mimeType.split('/').last}',
       type: FileType.custom,
       allowedExtensions: [cover!.mimeType.split('/').last],

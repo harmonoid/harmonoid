@@ -4,7 +4,7 @@ Section: base
 Priority: optional
 Homepage: https://github.com/harmonoid/harmonoid
 Architecture: amd64
-Depends: mpv, libmpv-dev, xdg-desktop-portal
+Depends: libasound2t64 (>= 1.0.27) | libasound2 (>= 1.0.27), libc6 (>= 2.35), libgcc-s1, libpulse0t64 (>= 0.99.4) | libpulse0 (>= 0.99.4), xdg-desktop-portal
 Recommends: xdg-desktop-portal-gtk
 Maintainer: Hitesh Kumar Saini <saini123hitesh@gmail.com>
 Description: Harmonoid
