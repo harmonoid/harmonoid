@@ -1,6 +1,8 @@
 import 'dart:io';
+
 import 'package:adaptive_layouts/adaptive_layouts.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'package:material_ui/material_ui.dart' hide Intent;
 import 'package:flutter/services.dart';
@@ -32,6 +34,8 @@ import 'package:harmonoid/utils/window_lifecycle.dart';
 
 Future<void> main(List<String> args) async {
   final processStartTime = DateTime.now();
+
+  debugPrint = debugPrintSynchronously;
 
   WidgetsFlutterBinding.ensureInitialized();
   PaintingBinding.instance.imageCache.maximumSize = 1000;
