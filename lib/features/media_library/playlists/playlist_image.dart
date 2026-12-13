@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:media_library/media_library.dart';
 
+import 'package:harmonoid/utils/dimensions.dart';
 import 'package:harmonoid/utils/rendering.dart';
 
 class PlaylistImage extends StatelessWidget {
@@ -27,7 +28,7 @@ class PlaylistImage extends StatelessWidget {
             child: Image(
               image: cover(
                 playlistEntry: entries[0],
-                cacheWidth: small ? 64 : null,
+                cacheWidth: small ? 64 : kCoverCacheWidth,
               ),
               fit: BoxFit.cover,
               gaplessPlayback: true,
@@ -44,7 +45,7 @@ class PlaylistImage extends StatelessWidget {
                   child: Image(
                     image: cover(
                       playlistEntry: entries[1],
-                      cacheWidth: small ? 64 : null,
+                      cacheWidth: small ? 64 : kCoverCacheWidth,
                     ),
                     fit: BoxFit.cover,
                     gaplessPlayback: true,
@@ -55,7 +56,7 @@ class PlaylistImage extends StatelessWidget {
                   child: Image(
                     image: cover(
                       playlistEntry: entries[2],
-                      cacheWidth: small ? 64 : null,
+                      cacheWidth: small ? 64 : kCoverCacheWidth,
                     ),
                     fit: BoxFit.cover,
                     gaplessPlayback: true,
@@ -76,7 +77,7 @@ class PlaylistImage extends StatelessWidget {
             child: Image(
               image: cover(
                 playlistEntry: entries[0],
-                cacheWidth: small ? 64 : null,
+                cacheWidth: small ? 64 : kCoverCacheWidth,
               ),
               fit: BoxFit.cover,
               gaplessPlayback: true,
@@ -87,7 +88,7 @@ class PlaylistImage extends StatelessWidget {
             child: Image(
               image: cover(
                 playlistEntry: entries[1],
-                cacheWidth: small ? 64 : null,
+                cacheWidth: small ? 64 : kCoverCacheWidth,
               ),
               fit: BoxFit.cover,
               gaplessPlayback: true,
@@ -99,7 +100,7 @@ class PlaylistImage extends StatelessWidget {
       return Image(
         image: cover(
           playlistEntry: entries[0],
-          cacheWidth: small ? 64 : null,
+          cacheWidth: small ? 64 : kCoverCacheWidth,
         ),
         fit: BoxFit.cover,
         gaplessPlayback: true,

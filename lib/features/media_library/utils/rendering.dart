@@ -10,6 +10,7 @@ import 'package:harmonoid/routing/models/artist_path_extra.dart';
 import 'package:harmonoid/routing/models/album_path_extra.dart';
 import 'package:harmonoid/routing/utils/constants.dart';
 import 'package:harmonoid/third_party/palette_generator.dart';
+import 'package:harmonoid/utils/dimensions.dart';
 import 'package:harmonoid/utils/rendering.dart';
 
 final ValueNotifier<Set<Track>> mediaLibrarySelectedTracks = ValueNotifier<Set<Track>>({});
@@ -32,7 +33,7 @@ Future<void> navigateToAlbum(BuildContext context, AlbumLookupKey key) async {
       palette = result.colors?.toList();
     }
 
-    await precacheImage(cover(item: album), context);
+    await precacheImage(cover(item: album, cacheWidth: kCoverCacheWidth), context);
 
     _sanitizeContext(context).push(
       '/$kMediaLibraryPath/$kAlbumPath',
@@ -61,7 +62,7 @@ Future<void> navigateToArtist(BuildContext context, ArtistLookupKey key) async {
       palette = result.colors?.toList();
     }
 
-    await precacheImage(cover(item: artist), context);
+    await precacheImage(cover(item: artist, cacheWidth: kCoverCacheWidth), context);
 
     _sanitizeContext(context).push(
       '/$kMediaLibraryPath/$kArtistPath',
@@ -86,8 +87,6 @@ Future<void> navigateToGenre(BuildContext context, GenreLookupKey key) async {
     //   final result = await PaletteGenerator.fromImageProvider(cover(item: genre, cacheWidth: 20));
     //   palette = result.colors?.toList();
     // }
-
-    await precacheImage(cover(item: genre), context);
 
     _sanitizeContext(context).push(
       '/$kMediaLibraryPath/$kGenrePath',

@@ -894,6 +894,7 @@ class ListItemState extends State<ListItem> {
                             } else {
                               isThreeLineNotifier.value = false;
                             }
+                            textPainter.dispose();
                           });
                           return const SizedBox.shrink();
                         },

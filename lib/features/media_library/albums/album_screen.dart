@@ -11,6 +11,7 @@ import 'package:harmonoid/features/media_library/utils/rendering.dart';
 import 'package:harmonoid/features/media_library/media_library_menus.dart';
 import 'package:harmonoid/features/media_library/utils/constants.dart';
 import 'package:harmonoid/utils/constants.dart';
+import 'package:harmonoid/utils/dimensions.dart';
 import 'package:harmonoid/utils/rendering.dart';
 
 class AlbumScreen extends StatefulWidget {
@@ -62,7 +63,7 @@ class _AlbumScreenState extends State<AlbumScreen> {
                       clipBehavior: Clip.antiAlias,
                       borderRadius: Theme.of(context).cardTheme.shape?.subtractBorderRadius(BorderRadius.circular(8.0)) ?? BorderRadius.zero,
                       child: Image(
-                        image: cover(item: widget.album),
+                        image: cover(item: widget.album, cacheWidth: kCoverCacheWidth),
                         fit: BoxFit.cover,
                         gaplessPlayback: true,
                       ),
@@ -75,7 +76,7 @@ class _AlbumScreenState extends State<AlbumScreen> {
         }
         if (isMobile) {
           return Image(
-            image: cover(item: widget.album),
+            image: cover(item: widget.album, cacheWidth: kCoverCacheWidth),
             fit: BoxFit.cover,
             gaplessPlayback: true,
           );

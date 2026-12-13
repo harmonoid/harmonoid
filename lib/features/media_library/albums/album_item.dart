@@ -55,7 +55,7 @@ class _AlbumItemState extends State<AlbumItem> {
     }
 
     try {
-      await precacheImage(cover(item: widget.album), context);
+      await precacheImage(cover(item: widget.album, cacheWidth: kCoverCacheWidth), context);
     } catch (_) {}
 
     await context.push(
@@ -254,7 +254,7 @@ class _AlbumItemState extends State<AlbumItem> {
               palette = result.colors?.toList();
             }
 
-            await precacheImage(cover(item: widget.album), context);
+            await precacheImage(cover(item: widget.album, cacheWidth: kCoverCacheWidth), context);
 
             action();
             context.read<NowPlayingMobileNotifier>().hideBottomNavigationBar();

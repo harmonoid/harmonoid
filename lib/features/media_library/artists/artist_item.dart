@@ -15,6 +15,7 @@ import 'package:harmonoid/routing/models/artist_path_extra.dart';
 import 'package:harmonoid/routing/utils/constants.dart';
 import 'package:harmonoid/third_party/open_container.dart';
 import 'package:harmonoid/third_party/palette_generator.dart';
+import 'package:harmonoid/utils/dimensions.dart';
 import 'package:harmonoid/utils/rendering.dart';
 import 'package:harmonoid/utils/widgets.dart';
 
@@ -47,7 +48,7 @@ class _ArtistItemState extends State<ArtistItem> {
     }
 
     try {
-      await precacheImage(cover(item: widget.artist), context);
+      await precacheImage(cover(item: widget.artist, cacheWidth: kCoverCacheWidth), context);
     } catch (_) {}
 
     await context.push(
@@ -241,7 +242,7 @@ class _ArtistItemState extends State<ArtistItem> {
                             tracks = await context.read<MediaLibrary>().tracksFromArtist(widget.artist);
                             albums = await context.read<MediaLibrary>().albumsFromArtist(widget.artist);
 
-                            await precacheImage(cover(item: widget.artist), context);
+                            await precacheImage(cover(item: widget.artist, cacheWidth: kCoverCacheWidth), context);
 
                             action();
                             context.read<NowPlayingMobileNotifier>().hideBottomNavigationBar();

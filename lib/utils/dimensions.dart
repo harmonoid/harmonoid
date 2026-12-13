@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:harmonoid/routing/router.dart';
 
+const int kCoverCacheWidth = 720;
+
 const double kDesktopHeaderHeight = 52.0;
 const double kMobileHeaderHeight = 56.0;
 

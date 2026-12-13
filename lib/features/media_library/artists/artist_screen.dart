@@ -96,7 +96,7 @@ class _ArtistScreenState extends State<ArtistScreen> {
                       elevation: Theme.of(context).cardTheme.elevation ?? kDefaultCardElevation,
                       child: Padding(
                         padding: const EdgeInsets.all(8.0),
-                        child: ClipOval(child: ArtistImage(artist: widget.artist)),
+                        child: ClipOval(child: ArtistImage(artist: widget.artist, cacheWidth: kCoverCacheWidth)),
                       ),
                     ),
                   ),
@@ -113,7 +113,7 @@ class _ArtistScreenState extends State<ArtistScreen> {
         if (isMobile) {
           return Stack(
             children: [
-              Positioned.fill(child: ArtistImage(artist: widget.artist)),
+              Positioned.fill(child: ArtistImage(artist: widget.artist, cacheWidth: kCoverCacheWidth)),
               Positioned(
                 left: 20.0,
                 bottom: 20.0,

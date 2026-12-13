@@ -40,10 +40,6 @@ class _GenreItemState extends State<GenreItem> {
   Future<void> navigate() async {
     final tracks = await context.read<MediaLibrary>().tracksFromGenre(widget.genre);
 
-    try {
-      await precacheImage(cover(item: widget.genre), context);
-    } catch (_) {}
-
     await context.push(
       '/$kMediaLibraryPath/$kGenrePath',
       extra: GenrePathExtra(
@@ -182,8 +178,6 @@ class _GenreItemState extends State<GenreItem> {
               }
 
               tracks = await context.read<MediaLibrary>().tracksFromGenre(widget.genre);
-
-              await precacheImage(cover(item: widget.genre), context);
 
               action();
               context.read<NowPlayingMobileNotifier>().hideBottomNavigationBar();
