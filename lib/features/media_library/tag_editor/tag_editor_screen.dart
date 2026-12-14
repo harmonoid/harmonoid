@@ -182,22 +182,24 @@ class _TagEditorScreenState extends State<TagEditorScreen> with ScrollController
               ),
               TextButton(
                 onPressed: () async {
-                  final property = await showSelection<String>(
+                  final property = await showSelection<TagLibProperty>(
                     context,
                     Localization.instance.TAG_EDITOR_ADD_PROPERTY,
-                    TagLibFile.kProperties,
+                    TagLibProperty.values,
                     null,
-                    (key) => key,
-                    trailing: (key) => notifier.textEditingControllers.containsKey(key) ? Icon(Icons.check_circle, size: 16.0, color: Theme.of(context).colorScheme.primary) : null,
+                    (property) => property.key,
+                    trailing: (property) => notifier.textEditingControllers.containsKey(property.key) ? Icon(Icons.check_circle, size: 16.0, color: Theme.of(context).colorScheme.primary) : null,
                     actions: false,
                     radio: false,
                   );
                   if (property != null) {
-                    notifier.addProperty(property);
+                    final exists = notifier.textEditingControllers.containsKey(property.key);
+
+                    notifier.addProperty(property.key);
+
+                    if (exists) return;
 
                     // Scroll to bottom if the property was newly added.
-                    if (notifier.propertiesMap[property] != null) return;
-
                     Future.delayed(
                       const Duration(milliseconds: 500),
                       () => _controller.animateTo(

@@ -18,6 +18,18 @@ import 'package:harmonoid/utils/rendering.dart';
 
 class TagEditorNotifier extends ChangeNotifier {
   static const Set<String> kSupportedImageFormats = {'JPG', 'JPEG', 'PNG'};
+  static const List<TagLibProperty> kCommonProperties = [
+    .title,
+    .artist,
+    .album,
+    .albumArtist,
+    .date,
+    .genre,
+    .trackNumber,
+    .discNumber,
+    .comment,
+    .lyrics,
+  ];
 
   TagEditorNotifier({required this.resource, this.onError}) {
     _initialize();
@@ -274,7 +286,9 @@ class TagEditorNotifier extends ChangeNotifier {
     for (final value in textEditingControllers.values) {
       _disposeTextEditingController(value);
     }
-    textEditingControllers = (await _tagLibFile.getProperties()).whereNotEmpty((entry) => entry.value.firstOrNull ?? '').map((key, value) => MapEntry(key, _createTextEditingController(value)));
+
+    final keys = {...kCommonProperties.map((property) => property.key), ..._oldPropertiesMap.keys};
+    textEditingControllers = {for (final key in keys) key: _createTextEditingController(_oldPropertiesMap[key])};
   }
 
   Future<void> _refreshCover() async {
