@@ -88,7 +88,7 @@ final class MprisMixin implements MediaPlayerMixin {
   }
 
   @override
-  Future<void> notifyState(MediaPlayerState state) {
+  Future<void> notifyState(MediaPlayerState state, Duration position) {
     return _lock.synchronized(() async {
       final current = _player.current;
 
@@ -127,9 +127,9 @@ final class MprisMixin implements MediaPlayerMixin {
         _instance?.shuffle = state.shuffle;
       }
 
-      if (_flagPosition == null || (state.position - _flagPosition!).abs() > const Duration(seconds: 1)) {
-        _flagPosition = state.position;
-        _instance?.position = state.position;
+      if (_flagPosition != position) {
+        _flagPosition = position;
+        _instance?.position = position;
       }
 
       final canGoPrevious = !state.isFirst;

@@ -62,7 +62,7 @@ final class SystemMediaTransportControlsMixin implements MediaPlayerMixin {
   }
 
   @override
-  Future<void> notifyState(MediaPlayerState state) {
+  Future<void> notifyState(MediaPlayerState state, Duration position) {
     return _lock.synchronized(() async {
       final current = _player.current;
       if (_flagPlaying != state.playing) {
@@ -70,9 +70,9 @@ final class SystemMediaTransportControlsMixin implements MediaPlayerMixin {
         _instance?.setStatus(state.playing ? SMTCStatus.playing : SMTCStatus.paused);
       }
 
-      if (_flagPosition == null || (state.position - _flagPosition!).abs() > const Duration(seconds: 1)) {
-        _flagPosition = state.position;
-        _instance?.setTimelineData(endTime: state.duration.inMilliseconds, position: state.position.inMilliseconds);
+      if (_flagPosition != position) {
+        _flagPosition = position;
+        _instance?.setTimelineData(endTime: state.duration.inMilliseconds, position: position.inMilliseconds);
       }
 
       if (_flagPlayable != current) {

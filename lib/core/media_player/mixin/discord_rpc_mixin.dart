@@ -60,7 +60,7 @@ final class DiscordRpcMixin implements MediaPlayerMixin {
   }
 
   @override
-  Future<void> notifyState(MediaPlayerState state) {
+  Future<void> notifyState(MediaPlayerState state, Duration position) {
     return _lock.synchronized(() async {
       if (Configuration.instance.discordTokens.accessToken.isEmpty) return;
 
@@ -86,8 +86,8 @@ final class DiscordRpcMixin implements MediaPlayerMixin {
         _flagPlaying = state.playing;
         notify = true;
       }
-      if (((_flagPosition ?? Duration.zero) - state.position).abs() > const Duration(seconds: 10)) {
-        _flagPosition = state.position;
+      if (((_flagPosition ?? Duration.zero) - position).abs() > const Duration(seconds: 10)) {
+        _flagPosition = position;
         notify = true;
       }
 
@@ -103,8 +103,8 @@ final class DiscordRpcMixin implements MediaPlayerMixin {
               name: artist ?? kApplicationName,
               state: artist,
               details: current.title.ellipsis(128).nullIfBlank(),
-              startTimestamp: state.playing ? DateTime.now().subtract(state.position) : null,
-              endTimestamp: state.playing ? DateTime.now().subtract(state.position).add(state.duration) : null,
+              startTimestamp: state.playing ? DateTime.now().subtract(position) : null,
+              endTimestamp: state.playing ? DateTime.now().subtract(position).add(state.duration) : null,
               largeImage: _largeImage,
               smallImage: state.playing ? kPlaySmallImage : kPauseSmallImage,
               largeText: current.description.join(' • ').ellipsis(128).nullIfBlank(),

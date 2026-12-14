@@ -54,7 +54,7 @@ final class AudioSessionMixin implements MediaPlayerMixin {
   }
 
   @override
-  Future<void> notifyState(MediaPlayerState state) async {
+  Future<void> notifyState(MediaPlayerState state, Duration position) async {
     // NOTE: Following causes issues on iOS upon index changes.
     //       Only being called for manual play/pause/playOrPause now.
     //       Calling setActive(false) blocks all audio output, media_kit flips playing stream along side completed stream.

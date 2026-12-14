@@ -12,7 +12,7 @@ abstract interface class MediaPlayerMixin {
 
   Future<void> dispose();
 
-  Future<void> notifyState(MediaPlayerState state);
+  Future<void> notifyState(MediaPlayerState state, Duration position);
 
   Future<void> resetFlags();
 }

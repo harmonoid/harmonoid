@@ -60,15 +60,15 @@ class LyricsNotifier extends ChangeNotifier {
   static bool initialized = false;
 
   /// {@macro lyrics_notifier}
-  LyricsNotifier._() : db = LyricsDatabase(Configuration.instance.directory) {
-    MediaPlayer.instance.addListener(
+  LyricsNotifier._() : _mediaPlayer = MediaPlayer.instance, db = LyricsDatabase(Configuration.instance.directory) {
+    Listenable.merge([_mediaPlayer, _mediaPlayer.position]).addListener(
       () => _lock.synchronized(() async {
-        if (MediaPlayer.instance.state.playables.isEmpty) return;
+        if (_mediaPlayer.state.playables.isEmpty) return;
 
-        final state = MediaPlayer.instance.state;
-        final current = MediaPlayer.instance.current;
+        final state = _mediaPlayer.state;
+        final current = _mediaPlayer.current;
         final currentDuration = state.duration;
-        final currentPosition = state.position;
+        final currentPosition = _mediaPlayer.position.value;
 
         if (current != _current && currentDuration != _currentDuration && currentDuration > Duration.zero && currentPosition > Duration.zero) {
           index = 0;
@@ -93,7 +93,7 @@ class LyricsNotifier extends ChangeNotifier {
           _buildTimestampsAndIndexes();
         }
 
-        int? currentTime = _timestampsAndIndexes.lastKeyBefore(state.position.inMilliseconds + 1);
+        int? currentTime = _timestampsAndIndexes.lastKeyBefore(_mediaPlayer.position.value.inMilliseconds + 1);
         int? currentIndex = _timestampsAndIndexes[currentTime];
 
         if (currentIndex != null) {
@@ -585,7 +585,7 @@ class LyricsNotifier extends ChangeNotifier {
 
   bool _isCurrentGuard(Playable? playable, Duration? duration, [Language? language]) {
     try {
-      return playable == MediaPlayer.instance.current && duration == MediaPlayer.instance.state.duration && (language == null ? true : language == translationLanguage);
+      return playable == _mediaPlayer.current && duration == _mediaPlayer.state.duration && (language == null ? true : language == translationLanguage);
     } catch (_) {
       return false;
     }
@@ -764,6 +764,8 @@ class LyricsNotifier extends ChangeNotifier {
   bool _initializeNotificationInvoked = false;
 
   // --------------------------------------------------
+
+  final MediaPlayer _mediaPlayer;
 
   Playable? _current;
   Duration? _currentDuration;

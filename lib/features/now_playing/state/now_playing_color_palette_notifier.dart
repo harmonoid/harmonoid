@@ -66,17 +66,19 @@ class NowPlayingColorPaletteNotifier extends ChangeNotifier {
     });
   }
 
-  /// Clears the currently extracted [palette] & notifies the listeners.
+  /// Clears the currently extracted [palette], notifies the listeners & extracts it again.
   void clear() {
     palette = null;
     _current = null;
     notifyListeners();
+    listener();
   }
 
-  /// Resets the [_current].
+  /// Resets the [_current] & extracts the [palette] again.
   void resetCurrent() {
     _current = null;
     notifyListeners();
+    listener();
   }
 
   /// Disposes the [instance]. Releases allocated resources back to the system.

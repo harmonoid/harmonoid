@@ -20,7 +20,9 @@
 /// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 /// SOFTWARE.
 
+import 'dart:async';
 import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 /// {@template material_wave_slider}
@@ -100,28 +102,20 @@ class MaterialWaveSlider extends StatefulWidget {
   State<MaterialWaveSlider> createState() => MaterialWaveSliderState();
 }
 
-class MaterialWaveSliderState extends State<MaterialWaveSlider> with SingleTickerProviderStateMixin {
+class MaterialWaveSliderState extends State<MaterialWaveSlider> {
   double get _amplitude => widget.amplitude ?? (widget.height / 12.0);
-  double get _percent => widget.value == 0.0 ? 0.0 : ((_current ?? widget.value) / (widget.max - widget.min)).clamp(0.0, 1.0);
+  double get _percent => (_current ?? widget.value) == 0.0 ? 0.0 : ((_current ?? widget.value) / (widget.max - widget.min)).clamp(0.0, 1.0);
 
   double? _current;
   late bool _paused = widget.paused;
   late bool _running = !widget.paused;
-  late final AnimationController _phaseController;
 
   @override
   void didUpdateWidget(covariant MaterialWaveSlider oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.velocity != oldWidget.velocity) {
-      _phaseController.duration = _phaseDuration;
-      if (_running) {
-        _syncPhaseAnimation();
-      }
-    }
     if (widget.paused != oldWidget.paused) {
       _paused = widget.paused;
       _running = !widget.paused && _current == null;
-      _syncPhaseAnimation();
     }
   }
 
@@ -129,7 +123,6 @@ class MaterialWaveSliderState extends State<MaterialWaveSlider> with SingleTicke
     if (_paused) return;
     _paused = true;
     _running = false;
-    _syncPhaseAnimation();
     setState(() {});
   }
 
@@ -137,26 +130,16 @@ class MaterialWaveSliderState extends State<MaterialWaveSlider> with SingleTicke
     if (!_paused) return;
     _paused = false;
     _running = true;
-    _syncPhaseAnimation();
     setState(() {});
   }
 
   Duration get _phaseDuration => Duration(milliseconds: max(1, widget.velocity.round()));
-
-  void _syncPhaseAnimation() {
-    if (_running) {
-      _phaseController.repeat();
-    } else {
-      _phaseController.stop();
-    }
-  }
 
   void _onPointerDown(PointerDownEvent e, BoxConstraints constraints) {
     if (widget.onChanged != null) {
       setState(() {
         if (widget.transitionOnChange && !_paused) {
           _running = false;
-          _syncPhaseAnimation();
         }
         _current = e.localPosition.dx / constraints.maxWidth * (widget.max - widget.min);
       });
@@ -168,7 +151,6 @@ class MaterialWaveSliderState extends State<MaterialWaveSlider> with SingleTicke
       setState(() {
         if (widget.transitionOnChange && !_paused) {
           _running = false;
-          _syncPhaseAnimation();
         }
         _current = e.localPosition.dx / constraints.maxWidth * (widget.max - widget.min);
       });
@@ -180,26 +162,12 @@ class MaterialWaveSliderState extends State<MaterialWaveSlider> with SingleTicke
       setState(() {
         if (widget.transitionOnChange && !_paused) {
           _running = true;
-          _syncPhaseAnimation();
         }
         _current = null;
       });
       final value = e.localPosition.dx / constraints.maxWidth * (widget.max - widget.min);
       widget.onChanged?.call(value.clamp(widget.min, widget.max));
     }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _phaseController = AnimationController(vsync: this, duration: _phaseDuration);
-    _syncPhaseAnimation();
-  }
-
-  @override
-  void dispose() {
-    _phaseController.dispose();
-    super.dispose();
   }
 
   @override
@@ -248,15 +216,14 @@ class MaterialWaveSliderState extends State<MaterialWaveSlider> with SingleTicke
                           tween: Tween<double>(end: _running ? _amplitude : 0.0),
                           curve: widget.transitionCurve,
                           duration: widget.transitionDuration,
-                          builder: (context, amplitude, _) => CustomPaint(
-                            painter: _WavePainter(
-                              color: sliderTheme.activeTrackColor!,
-                              animation: _phaseController,
-                              amplitude: amplitude,
-                              period: widget.height,
-                              sampleInterval: widget.height / 25.0,
-                              strokeWidth: sliderTheme.trackHeight!,
-                            ),
+                          builder: (context, amplitude, _) => _Wave(
+                            running: _running,
+                            color: sliderTheme.activeTrackColor!,
+                            duration: _phaseDuration,
+                            amplitude: amplitude,
+                            period: widget.height,
+                            sampleInterval: widget.height / 25.0,
+                            strokeWidth: sliderTheme.trackHeight!,
                           ),
                         ),
                       ),
@@ -295,9 +262,82 @@ class MaterialWaveSliderState extends State<MaterialWaveSlider> with SingleTicke
   }
 }
 
+class _Wave extends StatefulWidget {
+  final bool running;
+  final Color color;
+  final Duration duration;
+  final double amplitude;
+  final double period;
+  final double sampleInterval;
+  final double strokeWidth;
+
+  const _Wave({
+    required this.running,
+    required this.color,
+    required this.duration,
+    required this.amplitude,
+    required this.period,
+    required this.sampleInterval,
+    required this.strokeWidth,
+  });
+
+  @override
+  State<_Wave> createState() => _WaveState();
+}
+
+class _WaveState extends State<_Wave> {
+  static const Duration kInterval = Duration(milliseconds: 50);
+
+  final ValueNotifier<double> _phaseNotifier = ValueNotifier<double>(0.0);
+  Timer? _timer;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncTimer();
+  }
+
+  @override
+  void didUpdateWidget(covariant _Wave oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncTimer();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _phaseNotifier.dispose();
+    super.dispose();
+  }
+
+  void _syncTimer() {
+    if (widget.running && TickerMode.valuesOf(context).enabled) {
+      // A [Ticker] would render at the display refresh rate, even though the wave only moves by a fraction of a pixel.
+      _timer ??= Timer.periodic(kInterval, (_) => _phaseNotifier.value = (_phaseNotifier.value + kInterval.inMicroseconds / widget.duration.inMicroseconds) % 1.0);
+    } else {
+      _timer?.cancel();
+      _timer = null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _WavePainter(
+        color: widget.color,
+        animation: _phaseNotifier,
+        amplitude: widget.amplitude,
+        period: widget.period,
+        sampleInterval: widget.sampleInterval,
+        strokeWidth: widget.strokeWidth,
+      ),
+    );
+  }
+}
+
 class _WavePainter extends CustomPainter {
   final Color color;
-  final Animation<double> animation;
+  final ValueNotifier<double> animation;
   final double amplitude;
   final double period;
   final double sampleInterval;

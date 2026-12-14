@@ -55,7 +55,7 @@ final class LastFmMixin implements MediaPlayerMixin {
   }
 
   @override
-  Future<void> notifyState(MediaPlayerState state) {
+  Future<void> notifyState(MediaPlayerState state, Duration position) {
     // https://www.last.fm/api/scrobbling#when-is-a-scrobble-a-scrobble
 
     return _lock.synchronized(() async {
@@ -68,7 +68,7 @@ final class LastFmMixin implements MediaPlayerMixin {
       final current = _player.current;
 
       // Last 5s window: Reset playable.
-      final isLast5SWindow = state.duration - state.position < const Duration(seconds: 5);
+      final isLast5SWindow = state.duration - position < const Duration(seconds: 5);
       if (isLast5SWindow) {
         // Reset the previous flags.
         // This allows scrobbling the same playable again (w/ Loop.one).
@@ -84,12 +84,12 @@ final class LastFmMixin implements MediaPlayerMixin {
       // First 5s window: Reset playable.
       final isPlayableNotSet = _flagPlayable == null;
       final isPlayableChangedInFirst5SWindow =
-          _flagPlayable != current && _flagDuration != state.duration && state.duration > Duration.zero && state.position > Duration.zero && state.position < const Duration(seconds: 5);
+          _flagPlayable != current && _flagDuration != state.duration && state.duration > Duration.zero && position > Duration.zero && position < const Duration(seconds: 5);
       if (isPlayableNotSet || isPlayableChangedInFirst5SWindow) {
         _flagPlayable = current;
         _flagDuration = state.duration;
 
-        _lastTimestamp = DateTime.now().subtract(state.position);
+        _lastTimestamp = DateTime.now().subtract(position);
       }
 
       if (state.playing && _lastUpdateNowPlaying != _flagPlayable) {
@@ -106,7 +106,7 @@ final class LastFmMixin implements MediaPlayerMixin {
         }
       }
 
-      if ((state.position > state.duration ~/ 2 || state.position > const Duration(minutes: 4)) && _lastScrobbled != _flagPlayable) {
+      if ((position > state.duration ~/ 2 || position > const Duration(minutes: 4)) && _lastScrobbled != _flagPlayable) {
         _lastScrobbled = _flagPlayable;
 
         final scrobbleRequest = _flagPlayable?.toLastfmScrobbleRequest(_lastTimestamp, state.duration);

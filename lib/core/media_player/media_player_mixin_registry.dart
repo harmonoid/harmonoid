@@ -45,8 +45,8 @@ final class MediaPlayerMixinRegistry {
     return Future.wait(_mixins.map((mixin) => _runCatching(mixin.dispose)));
   }
 
-  Future<void> notifyState(MediaPlayerState state) {
-    return Future.wait(_mixins.map((mixin) => _runCatching(() => mixin.notifyState(state))));
+  Future<void> notifyState(MediaPlayerState state, Duration position) {
+    return Future.wait(_mixins.map((mixin) => _runCatching(() => mixin.notifyState(state, position))));
   }
 
   Future<void> resetFlags() {

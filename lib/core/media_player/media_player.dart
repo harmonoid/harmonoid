@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:media_kit/media_kit.dart' hide Playable, Track;
@@ -42,6 +43,7 @@ final class MediaPlayer extends ChangeNotifier {
   static const Duration kCrossfadeDefaultDuration = Duration(seconds: 5);
   static const Duration kCrossfadeMinDuration = Duration(seconds: 2);
   static const Duration kCrossfadeMaxDuration = Duration(seconds: 30);
+  static const Duration kPositionInterval = Duration(seconds: 1);
   static const int kMixThreshold = 100;
 
   /// Singleton instance.
@@ -77,12 +79,14 @@ final class MediaPlayer extends ChangeNotifier {
     }
   }
 
+  ValueListenable<Duration> get position => _position;
+
   MediaPlayerMixinRegistry get mixinRegistry => _mixinRegistry;
 
   @override
   void notifyListeners() {
     super.notifyListeners();
-    _mixinRegistry.notifyState(state);
+    _mixinRegistry.notifyState(state, _position.value);
   }
 
   Future<void> play() => _player.play().then((_) => _mixinRegistry.get<AudioSessionMixin>()?.setActive(true));
@@ -344,7 +348,7 @@ final class MediaPlayer extends ChangeNotifier {
     _player.stream.pitch.listen((e) => state = state.copyWith(pitch: e));
     _player.stream.volume.listen((e) => state = state.copyWith(volume: e));
     _player.stream.playlistMode.listen((e) => state = state.copyWith(loop: e.toLoop()));
-    _player.stream.position.listen((e) => state = state.copyWith(position: e));
+    _player.stream.position.where((e) => (e - _position.value).abs() >= kPositionInterval).listen((e) => _position.value = e);
     _player.stream.duration.listen((e) => state = state.copyWith(duration: e));
     _player.stream.playing.listen((e) => state = state.copyWith(playing: e));
     _player.stream.buffering.listen((e) => state = state.copyWith(buffering: e));
@@ -406,6 +410,7 @@ final class MediaPlayer extends ChangeNotifier {
 
     _current = null;
     state = MediaPlayerState.defaults();
+    _position.value = Duration.zero;
 
     onPlayerReset?.call();
 
@@ -464,10 +469,13 @@ final class MediaPlayer extends ChangeNotifier {
     if (Platform.isMacOS) {
       await platform.setProperty('ao', 'coreaudio');
     }
-    if (!Platform.isIOS) {
+    if (Platform.isMacOS) {
       // I think I added this to make crossfade work on macOS. Remove if it works well without this.
-      // Does not work with --ao=audiounit.
       await platform.setProperty('audio-stream-silence', 'yes');
+    }
+    if (Platform.isLinux) {
+      // The default aggressively polls the audio server for A/V sync, which is not required for audio.
+      await platform.setProperty('pulse-latency-hacks', 'no');
     }
     // https://github.com/harmonoid/harmonoid/issues/527
     // https://discord.com/channels/935994617663483916/936215125772341289/1450093460127219743
@@ -489,6 +497,7 @@ final class MediaPlayer extends ChangeNotifier {
           current = current.copyWith(subtitle: [icyName]);
         }
         _current = current;
+        notifyListeners();
       } catch (exception, stacktrace) {
         debugPrint(exception.toString());
         debugPrint(stacktrace.toString());
@@ -501,13 +510,15 @@ final class MediaPlayer extends ChangeNotifier {
     super.dispose();
     return Future(() async {
       await _player.dispose();
+      _position.dispose();
       await _tagReader.dispose();
       await _mixinRegistry.dispose();
     });
   }
 
-  Future<void> resetFlags() {
-    return _mixinRegistry.resetFlags();
+  Future<void> resetFlags() async {
+    await _mixinRegistry.resetFlags();
+    notifyListeners();
   }
 
   // HACK:
@@ -540,17 +551,12 @@ final class MediaPlayer extends ChangeNotifier {
     final currentPlayables = shouldUpdatePlayables ? await compute(_mapMediasToPlayables, playlist.medias) : previousPlayables;
 
     if (shouldResetPosition) {
-      state = state.copyWith(
-        position: Duration.zero,
-        index: currentIndex,
-        playables: currentPlayables,
-      );
-    } else {
-      state = state.copyWith(
-        index: currentIndex,
-        playables: currentPlayables,
-      );
+      _position.value = Duration.zero;
     }
+    state = state.copyWith(
+      index: currentIndex,
+      playables: currentPlayables,
+    );
   }
 
   bool _comparePlayableListAndMediaList(List<Playable> playables, List<Media> medias) {
@@ -583,6 +589,7 @@ final class MediaPlayer extends ChangeNotifier {
   // -----
 
   MediaPlayerState _state = MediaPlayerState.defaults();
+  late final ValueNotifier<Duration> _position = ValueNotifier<Duration>(Duration.zero)..addListener(() => _mixinRegistry.notifyState(state, _position.value));
 
   late Player _player;
   late final TagReader _tagReader = TagReader();

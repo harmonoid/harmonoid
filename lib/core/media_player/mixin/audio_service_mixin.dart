@@ -67,7 +67,7 @@ final class AudioServiceMixin implements MediaPlayerMixin {
   }
 
   @override
-  Future<void> notifyState(MediaPlayerState state) {
+  Future<void> notifyState(MediaPlayerState state, Duration position) {
     return _lock.synchronized(() async {
       final current = _player.current;
       if (_flagIndex != state.index || _flagPlayable != current) {
@@ -127,9 +127,9 @@ final class AudioServiceMixin implements MediaPlayerMixin {
         _instance?.playbackState.add(_playbackState);
       }
 
-      if (_flagPosition == null || (state.position - _flagPosition!).abs() > const Duration(seconds: 1)) {
-        _flagPosition = state.position;
-        _playbackState = _playbackState.copyWith(updatePosition: state.position);
+      if (_flagPosition != position) {
+        _flagPosition = position;
+        _playbackState = _playbackState.copyWith(updatePosition: position);
         _instance?.playbackState.add(_playbackState);
       }
 

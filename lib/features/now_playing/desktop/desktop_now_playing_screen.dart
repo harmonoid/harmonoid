@@ -193,7 +193,6 @@ class _ControlsState extends State<Controls> {
           builder: (context, mediaPlayer, _) {
             const sliderMin = 0.0;
             final sliderMax = mediaPlayer.state.duration.inMilliseconds.toDouble();
-            final sliderValue = mediaPlayer.state.position.inMilliseconds.clamp(sliderMin, sliderMax).toDouble();
             final coverDimension = (MediaQuery.of(context).size.height * 0.28).clamp(0.0, 256.0);
             return Column(
               mainAxisSize: MainAxisSize.min,
@@ -319,30 +318,39 @@ class _ControlsState extends State<Controls> {
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(bottom: 2.0),
-                        child: Text(
-                          mediaPlayer.state.position.label,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: nowPlayingColors.backgroundText,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                        child: ValueListenableBuilder<Duration>(
+                          valueListenable: mediaPlayer.position,
+                          builder: (context, position, _) => Text(
+                            position.label,
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: nowPlayingColors.backgroundText,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
                           ),
                         ),
                       ),
                       const SizedBox(width: 12.0),
                       Expanded(
                         child: isMaterial3
-                            ? MaterialWaveSlider(
-                                height: 28.0,
-                                min: sliderMin,
-                                max: sliderMax,
-                                value: sliderValue,
-                                onChanged: (value) => mediaPlayer.seek(Duration(milliseconds: value.round())),
-                                paused: !mediaPlayer.state.playing,
+                            ? ValueListenableBuilder<Duration>(
+                                valueListenable: mediaPlayer.position,
+                                builder: (context, position, _) => MaterialWaveSlider(
+                                  height: 28.0,
+                                  min: sliderMin,
+                                  max: sliderMax,
+                                  value: position.inMilliseconds.clamp(sliderMin, sliderMax).toDouble(),
+                                  onChanged: (value) => mediaPlayer.seek(Duration(milliseconds: value.round())),
+                                  paused: !mediaPlayer.state.playing,
+                                ),
                               )
-                            : ScrollableSlider(
-                                min: sliderMin,
-                                max: sliderMax,
-                                value: sliderValue,
-                                onChanged: (value) => mediaPlayer.seek(Duration(milliseconds: value.round())),
+                            : ValueListenableBuilder<Duration>(
+                                valueListenable: mediaPlayer.position,
+                                builder: (context, position, _) => ScrollableSlider(
+                                  min: sliderMin,
+                                  max: sliderMax,
+                                  value: position.inMilliseconds.clamp(sliderMin, sliderMax).toDouble(),
+                                  onChanged: (value) => mediaPlayer.seek(Duration(milliseconds: value.round())),
+                                ),
                               ),
                       ),
 

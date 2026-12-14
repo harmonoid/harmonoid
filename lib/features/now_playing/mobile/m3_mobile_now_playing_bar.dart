@@ -253,13 +253,6 @@ class M3MobileNowPlayingBarState extends State<M3MobileNowPlayingBar> {
                               () {
                                 const sliderMin = 0.0;
                                 final sliderMax = mediaPlayer.state.duration.inMilliseconds.toDouble();
-                                final sliderValue = mediaPlayer.state.position.inMilliseconds.clamp(sliderMin, sliderMax).toDouble();
-                                final double value;
-                                if (sliderMax == 0.0 || sliderValue == 0.0) {
-                                  value = 0.0;
-                                } else {
-                                  value = sliderValue / (sliderMax - sliderMin);
-                                }
                                 return Positioned(
                                   left: 0.0,
                                   right: 0.0,
@@ -268,10 +261,13 @@ class M3MobileNowPlayingBarState extends State<M3MobileNowPlayingBar> {
                                     opacity: (1.0 - percentage / 0.5).clamp(0.0, 1.0),
                                     child: SizedBox(
                                       height: 2.0,
-                                      child: LinearProgressIndicator(
-                                        value: value,
-                                        color: context.read<NowPlayingColors>().sliderForeground,
-                                        backgroundColor: context.read<NowPlayingColors>().sliderForeground?.withValues(alpha: 0.2),
+                                      child: ValueListenableBuilder<Duration>(
+                                        valueListenable: mediaPlayer.position,
+                                        builder: (context, position, _) => LinearProgressIndicator(
+                                          value: sliderMax == 0.0 ? 0.0 : position.inMilliseconds.clamp(sliderMin, sliderMax) / sliderMax,
+                                          color: context.read<NowPlayingColors>().sliderForeground,
+                                          backgroundColor: context.read<NowPlayingColors>().sliderForeground?.withValues(alpha: 0.2),
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -633,7 +629,6 @@ class Controls extends StatelessWidget {
         builder: (context, mediaPlayer, _) {
           const sliderMin = 0.0;
           final sliderMax = mediaPlayer.state.duration.inMilliseconds.toDouble();
-          final sliderValue = mediaPlayer.state.position.inMilliseconds.clamp(sliderMin, sliderMax).toDouble();
           return Column(
             children: [
               GestureDetector(
@@ -644,14 +639,17 @@ class Controls extends StatelessWidget {
                 child: Container(
                   color: Colors.transparent,
                   padding: EdgeInsets.symmetric(horizontal: (MediaQuery.sizeOf(context).width * 1 / 9 + 4.0 - 2 * 16.0).clamp(0.0, MediaQuery.sizeOf(context).width)),
-                  child: MaterialWaveSlider(
-                    height: 28.0,
-                    amplitude: 28.0 / 10.0,
-                    min: sliderMin,
-                    max: sliderMax,
-                    value: sliderValue,
-                    onChanged: (value) => mediaPlayer.seek(Duration(milliseconds: value.round())),
-                    paused: !mediaPlayer.state.playing,
+                  child: ValueListenableBuilder<Duration>(
+                    valueListenable: mediaPlayer.position,
+                    builder: (context, position, _) => MaterialWaveSlider(
+                      height: 28.0,
+                      amplitude: 28.0 / 10.0,
+                      min: sliderMin,
+                      max: sliderMax,
+                      value: position.inMilliseconds.clamp(sliderMin, sliderMax).toDouble(),
+                      onChanged: (value) => mediaPlayer.seek(Duration(milliseconds: value.round())),
+                      paused: !mediaPlayer.state.playing,
+                    ),
                   ),
                 ),
               ),
@@ -659,11 +657,14 @@ class Controls extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: (MediaQuery.sizeOf(context).width * 1 / 9 + 4.0 - 2 * 16.0).clamp(0.0, MediaQuery.sizeOf(context).width)),
                 child: Row(
                   children: [
-                    Text(
-                      mediaPlayer.state.position.label,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: nowPlayingColors.backgroundText,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                    ValueListenableBuilder<Duration>(
+                      valueListenable: mediaPlayer.position,
+                      builder: (context, position, _) => Text(
+                        position.label,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: nowPlayingColors.backgroundText,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ),
                     const Spacer(),

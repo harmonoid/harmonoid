@@ -36,7 +36,7 @@ final class StubMixin implements MediaPlayerMixin {
   }
 
   @override
-  Future<void> notifyState(MediaPlayerState state) {
+  Future<void> notifyState(MediaPlayerState state, Duration position) {
     return _lock.synchronized(() async {
       final current = _player.current;
       if (_flagPlayable != current) {

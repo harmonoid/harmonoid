@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:synchronized/synchronized.dart';
 
 import 'package:harmonoid/core/configuration/configuration.dart';
@@ -37,7 +38,7 @@ final class WindowsTaskbarMixin implements MediaPlayerMixin {
   }
 
   @override
-  Future<void> notifyState(MediaPlayerState state) {
+  Future<void> notifyState(MediaPlayerState state, Duration position) {
     return _lock.synchronized(() async {
       if (_flagPlaying != state.playing) {
         _flagPlaying = state.playing;
@@ -72,7 +73,7 @@ final class WindowsTaskbarMixin implements MediaPlayerMixin {
       }
       if (Configuration.instance.windowsTaskbarProgress) {
         const total = 1 << 8;
-        final completed = state.position.inSeconds == 0 ? 0 : (state.position.inSeconds / state.duration.inSeconds * total).round();
+        final completed = state.duration == Duration.zero ? 0 : (position.inMilliseconds / state.duration.inMilliseconds * total).round();
         WindowsTaskbar.setProgress(completed, total);
       }
     });
