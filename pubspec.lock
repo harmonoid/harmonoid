@@ -663,10 +663,10 @@ packages:
     dependency: "direct main"
     description:
       name: go_router
-      sha256: d8f590a69729f719177ea68eb1e598295e8dbc41bbc247fed78b2c8a25660d7c
+      sha256: b86ef3b76bdc2d22b8080d8e09218d22f636150b55eacf45dd203a94113b190a
       url: "https://pub.dev"
     source: hosted
-    version: "16.3.0"
+    version: "18.2.0"
   gotrue:
     dependency: transitive
     description:
@@ -904,8 +904,8 @@ packages:
     dependency: transitive
     description:
       path: "."
-      ref: "feat/expose-key-for-scrollable"
-      resolved-ref: "89df21739b41e4eeea9fba3eaeb4adecfe26b71e"
+      ref: abf8ce372ac939744c2eba2478f7737b673cf4c5
+      resolved-ref: abf8ce372ac939744c2eba2478f7737b673cf4c5
       url: "https://github.com/alexmercerind/material_table_view.git"
     source: git
     version: "5.5.3"
