@@ -16,6 +16,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   flutter::DartProject project(L"data");
   std::vector<std::string> command_line_arguments = GetCommandLineArguments();
   project.set_ui_thread_policy(flutter::UIThreadPolicy::RunOnSeparateThread);
+  // Impeller has slower rasterization & higher memory usage than Skia on Windows.
+  project.set_impeller_switch(flutter::ImpellerSwitch::Disabled);
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
