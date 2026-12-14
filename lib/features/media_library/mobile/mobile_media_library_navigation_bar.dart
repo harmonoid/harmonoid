@@ -25,7 +25,7 @@ class MobileMediaLibraryNavigationBar extends StatelessWidget {
 
     void onDestinationSelected(int i) {
       if (index == i) return;
-      context.push('/$kMediaLibraryPath/${paths[i]}');
+      context.go('/$kMediaLibraryPath/${paths[i]}');
       Configuration.instance.set(mediaLibraryPath: paths[i]);
       NowPlayingMobileNotifier.instance.showNowPlayingBar();
     }

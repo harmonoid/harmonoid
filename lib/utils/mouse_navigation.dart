@@ -1,5 +1,6 @@
 import 'package:adaptive_layouts/adaptive_layouts.dart';
 import 'package:flutter/gestures.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:harmonoid/extensions/go_router.dart';
@@ -58,6 +59,9 @@ class _MouseNavigationListenerState extends State<MouseNavigationListener> {
     if (_historyIndex < _historyStack.length - 1) {
       _historyStack.removeRange(_historyIndex + 1, _historyStack.length);
     }
+
+    // Switching tabs replaces the screens, so there is nothing to navigate back or forward to.
+    if (router.routerDelegate.currentConfiguration.last is! ImperativeRouteMatch) _historyStack.clear();
 
     _historyStack.add(snapshot);
     _historyIndex = _historyStack.length - 1;

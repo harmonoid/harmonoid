@@ -189,7 +189,7 @@ class MediaLibraryScreenState extends State<MediaLibraryScreen> {
                                       child: GestureDetector(
                                         onTap: () {
                                           if (e.toPath() == _path) return;
-                                          context.push('/$kMediaLibraryPath/${e.toPath()}');
+                                          context.go('/$kMediaLibraryPath/${e.toPath()}');
                                           Configuration.instance.set(mediaLibraryPath: e.toPath());
                                         },
                                         child: Container(
