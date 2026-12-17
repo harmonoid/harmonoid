@@ -19,13 +19,13 @@ jobs:
     runs-on: macos-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
           token: ${{ secrets.ACCESS_TOKEN }}
           submodules: recursive
           persist-credentials: false
       - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@v2.24.0
         with:
           channel: "master"
       - name: Patch Flutter
@@ -47,7 +47,7 @@ jobs:
             --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ secrets.SUPABASE_PUBLISHABLE_KEY }} \
             --dart-define=REVENUECAT_API_KEY=''
       - name: Import Developer ID Application Certificate
-        uses: apple-actions/import-codesign-certs@v7
+        uses: apple-actions/import-codesign-certs@v7.2.0
         with:
           keychain: app-signing
           keychain-password: ${{ secrets.MACOS_KEYCHAIN_PASSWORD }}
@@ -157,7 +157,7 @@ jobs:
           files: harmonoid-macos-*.dmg
           token: ${{ secrets.ACCESS_TOKEN }}
       - name: Upload Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: macos
           path: build/macos/Build/Products/Release/Harmonoid.app
@@ -167,7 +167,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
           token: ${{ secrets.ACCESS_TOKEN }}
           submodules: recursive
@@ -178,7 +178,7 @@ jobs:
       - name: Install unzip
         run: choco install unzip -y
       - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@v2.24.0
         with:
           channel: "master"
       - name: Patch Flutter
@@ -189,7 +189,7 @@ jobs:
           $content = $content.Replace("return kIsWeb ? SystemMouseCursors.click : SystemMouseCursors.basic;", "return SystemMouseCursors.click;")
           Set-Content -Path $file -Value $content -NoNewline
       - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v2
+        uses: microsoft/setup-msbuild@v2.0.0
       - name: Build SMTC DLL
         run: |
           cd external/smtc-win32
@@ -268,7 +268,7 @@ jobs:
             harmonoid-windows-x64-exe.zip
           token: ${{ secrets.ACCESS_TOKEN }}
       - name: Upload Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: windows-x64
           path: build/windows/x64/runner/Release
@@ -278,7 +278,7 @@ jobs:
     runs-on: windows-11-arm
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
           token: ${{ secrets.ACCESS_TOKEN }}
           submodules: recursive
@@ -301,7 +301,7 @@ jobs:
       - name: Install Flutter
         run: flutter doctor
       - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v2
+        uses: microsoft/setup-msbuild@v2.0.0
       - name: Build SMTC DLL
         run: |
           cd external/smtc-win32
@@ -380,7 +380,7 @@ jobs:
             harmonoid-windows-arm64-exe.zip
           token: ${{ secrets.ACCESS_TOKEN }}
       - name: Upload Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: windows-arm64
           path: build/windows/arm64/runner/Release
@@ -390,13 +390,13 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
           token: ${{ secrets.ACCESS_TOKEN }}
           submodules: recursive
           persist-credentials: false
       - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@v2.24.0
         with:
           channel: "master"
       - name: Patch Flutter
@@ -470,7 +470,7 @@ jobs:
           files: harmonoid-linux-*
           token: ${{ secrets.ACCESS_TOKEN }}
       - name: Upload Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: linux-x64
           path: build/linux/x64/release/bundle
@@ -480,13 +480,13 @@ jobs:
     runs-on: ubuntu-22.04-arm
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
           token: ${{ secrets.ACCESS_TOKEN }}
           submodules: recursive
           persist-credentials: false
       - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@v2.24.0
         with:
           channel: "master"
       - name: Patch Flutter
@@ -560,7 +560,7 @@ jobs:
           files: harmonoid-linux-aarch64*
           token: ${{ secrets.ACCESS_TOKEN }}
       - name: Upload Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v4.6.2
         with:
           name: linux-arm64
           path: build/linux/arm64/release/bundle
@@ -570,20 +570,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
           token: ${{ secrets.ACCESS_TOKEN }}
           submodules: recursive
           persist-credentials: false
       - name: Setup Java JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v4.9.1
         with:
           distribution: temurin
           java-version: 21
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v4.4.3
       - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@v2.24.0
         with:
           channel: "master"
       - name: Patch Flutter
