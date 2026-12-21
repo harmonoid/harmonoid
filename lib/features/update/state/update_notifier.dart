@@ -187,7 +187,6 @@ class UpdateNotifier extends ChangeNotifier {
           publicKey: kDesktopAutoUpdaterPublicKey,
           version: kVersion.substring(1),
           directory: path.join(Configuration.instance.directory.path, kDesktopAutoUpdaterDirectoryName),
-          appUserModelId: kApplication,
         ),
       );
       desktopAutoUpdater?.downloadProgress.addListener(_desktopAutoUpdateDownloadProgressListener);

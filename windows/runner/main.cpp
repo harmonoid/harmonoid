@@ -1,4 +1,5 @@
 #include <Windows.h>
+#include <shobjidl.h>
 #include <flutter/dart_project.h>
 #include <flutter/flutter_view_controller.h>
 
@@ -13,6 +14,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     CreateAndAttachConsole();
   }
   ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+  // Before any window, or the taskbar groups it apart from the shortcuts.
+  ::SetCurrentProcessExplicitAppUserModelID(kAppUserModelId);
   flutter::DartProject project(L"data");
   std::vector<std::string> command_line_arguments = GetCommandLineArguments();
   project.set_ui_thread_policy(flutter::UIThreadPolicy::RunOnSeparateThread);

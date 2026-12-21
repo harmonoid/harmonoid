@@ -8,6 +8,7 @@
 #include <string>
 
 constexpr const wchar_t kWindowClassName[] = L"HARMONOID_WIN32_WINDOW";
+constexpr const wchar_t kAppUserModelId[] = L"com.alexmercerind.harmonoid";
 
 // A class abstraction for a high DPI-aware Win32 Window. Intended to be
 // inherited from by classes that wish to specialize with custom
