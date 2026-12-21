@@ -36,11 +36,14 @@ class AsyncFileImage extends ImageProvider<AsyncFileImageKey> {
 
   @override
   Future<AsyncFileImageKey> obtainKey(ImageConfiguration configuration) {
-    final file = lookupFile(key);
-    if (file != null) {
-      return SynchronousFuture<AsyncFileImageKey>(_toCacheKey(file));
-    }
-    return _obtainFile().then<AsyncFileImageKey>(_toCacheKey);
+    // The file is resolved while loading, which Flutter defers during fast scrolling
+    return SynchronousFuture<AsyncFileImageKey>(
+      AsyncFileImageKey(
+        key: key,
+        scale: scale,
+        generation: generations[key] ?? 0,
+      ),
+    );
   }
 
   @override
@@ -48,7 +51,7 @@ class AsyncFileImage extends ImageProvider<AsyncFileImageKey> {
     return MultiFrameImageStreamCompleter(
       codec: _loadAsync(key, decode: decode),
       scale: key.scale,
-      debugLabel: key.file.path,
+      debugLabel: key.key,
     );
   }
 
@@ -58,7 +61,7 @@ class AsyncFileImage extends ImageProvider<AsyncFileImageKey> {
     return MultiFrameImageStreamCompleter(
       codec: _loadAsync(key, decode: decode),
       scale: key.scale,
-      debugLabel: key.file.path,
+      debugLabel: key.key,
     );
   }
 
@@ -87,17 +90,9 @@ class AsyncFileImage extends ImageProvider<AsyncFileImageKey> {
     });
   }
 
-  AsyncFileImageKey _toCacheKey(File file) {
-    return AsyncFileImageKey(
-      key: key,
-      file: file,
-      scale: scale,
-      generation: generations[key] ?? 0,
-    );
-  }
-
   Future<ui.Codec> _loadAsync(AsyncFileImageKey key, {required _SimpleDecoderCallback decode}) async {
-    return decode(await ui.ImmutableBuffer.fromFilePath(key.file.path));
+    final file = lookupFile(this.key) ?? await _obtainFile();
+    return decode(await ui.ImmutableBuffer.fromFilePath(file.path));
   }
 
   Future<T?> _resolve<T>(FutureOr<T?> future) async {
@@ -182,14 +177,11 @@ typedef _SimpleDecoderCallback = Future<ui.Codec> Function(ui.ImmutableBuffer bu
 class AsyncFileImageKey {
   const AsyncFileImageKey({
     required this.key,
-    required this.file,
     required this.scale,
     required this.generation,
   });
 
   final String key;
-
-  final File file;
 
   final double scale;
 
@@ -197,9 +189,9 @@ class AsyncFileImageKey {
 
   @override
   bool operator ==(Object other) {
-    return other is AsyncFileImageKey && other.key == key && other.file.path == file.path && other.scale == scale && other.generation == generation;
+    return other is AsyncFileImageKey && other.key == key && other.scale == scale && other.generation == generation;
   }
 
   @override
-  int get hashCode => Object.hash(key, file.path, scale, generation);
+  int get hashCode => Object.hash(key, scale, generation);
 }
