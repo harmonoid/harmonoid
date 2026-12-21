@@ -90,16 +90,23 @@ class UpdateButton extends StatelessWidget {
   }
 
   Widget _buildDesktopChip({required Widget avatar, required String text, String? tooltip, VoidCallback? onPressed}) {
+    // Without onPressed, the chip keeps the enabled look but takes no input
     return Padding(
       padding: const EdgeInsets.only(right: 8.0),
-      child: ActionChip(
-        onPressed: onPressed,
-        tooltip: tooltip,
-        avatar: avatar,
-        label: Text(
-          text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+      child: IgnorePointer(
+        ignoring: onPressed == null,
+        child: ExcludeFocus(
+          excluding: onPressed == null,
+          child: ActionChip(
+            onPressed: onPressed ?? () {},
+            tooltip: tooltip,
+            avatar: avatar,
+            label: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ),
       ),
     );
