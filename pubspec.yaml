@@ -21,6 +21,8 @@ dependencies:
   connections:
     path: external/connections
   crypto: ^3.0.3
+  desktop_app_updater:
+    path: external/desktop_app_updater
   discord_social_sdk:
     path: external/discord_social_sdk/discord_social_sdk
   discord_social_sdk_libs:

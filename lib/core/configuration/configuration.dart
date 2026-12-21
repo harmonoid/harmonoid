@@ -97,6 +97,9 @@ class Configuration extends ConfigurationBase {
       }
     }
 
+    _desktopAutoUpdate = await read<bool, bool>(kKeyDesktopAutoUpdate, defaults);
+    _desktopAutoUpdateAttemptCount = await read<int, int>(kKeyDesktopAutoUpdateAttemptCount, defaults);
+    _desktopAutoUpdateAttemptVersion = await read<String, String>(kKeyDesktopAutoUpdateAttemptVersion, defaults);
     _desktopMediaLibraryFoldersScreenColumnWidths = await read<dynamic, List<double>>(kKeyDesktopMediaLibraryFoldersScreenColumnWidths, defaults, (value) => List<double>.from(value));
     _desktopMediaLibraryTracksScreenColumnWidths = await read<dynamic, List<double>>(kKeyDesktopMediaLibraryTracksScreenColumnWidths, defaults, (value) => List<double>.from(value));
     _desktopNowPlayingBarColorPalette = await read<bool, bool>(kKeyDesktopNowPlayingBarColorPalette, defaults);
@@ -164,7 +167,8 @@ class Configuration extends ConfigurationBase {
     _themeMaterialStandard = await read<int, int>(kKeyThemeMaterialStandard, defaults);
     _themeMode = await read<int, ThemeMode>(kKeyThemeMode, defaults, (value) => ThemeMode.values[value]);
     _themeSystemColorScheme = await read<bool, bool>(kKeyThemeSystemColorScheme, defaults);
-    _updateCheckVersion = await read<String, String>(kKeyUpdateCheckVersion, defaults);
+    _updateSkippedVersion = await read<String, String>(kKeyUpdateSkippedVersion, defaults);
+    _updateWelcomeVersion = await read<String, String>(kKeyUpdateWelcomeVersion, defaults);
     _windowsTaskbarProgress = await read<bool, bool>(kKeyWindowsTaskbarProgress, defaults);
   }
 

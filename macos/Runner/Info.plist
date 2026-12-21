@@ -85,5 +85,11 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>SUEnableAutomaticChecks</key>
+	<false/>
+	<key>SUEnableInstallerLauncherService</key>
+	<true/>
+	<key>SUPublicEDKey</key>
+	<string>MqSzzm7lUyti6vcR4gp8UXOXH7bfM3DEA3VKzW3uRt0=</string>
 </dict>
 </plist>

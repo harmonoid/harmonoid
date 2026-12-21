@@ -35,6 +35,7 @@ import 'package:harmonoid/features/now_playing/now_playing_lyrics_screen.dart';
 import 'package:harmonoid/features/now_playing/now_playing_screen.dart';
 import 'package:harmonoid/features/settings/settings_screen.dart';
 import 'package:harmonoid/features/settings/state/settings_notifier.dart';
+import 'package:harmonoid/features/update/update_navigation_observer.dart';
 import 'package:harmonoid/features/user/login/login_screen.dart';
 import 'package:harmonoid/features/user/login/state/login_notifier.dart';
 
@@ -42,7 +43,7 @@ final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 final GlobalKey<NavigatorState> homeNavigatorKey = GlobalKey<NavigatorState>();
 
 final router = GoRouter(
-  observers: [SubscriptionNavigationObserver()],
+  observers: [SubscriptionNavigationObserver(), UpdateNavigationObserver()],
   navigatorKey: rootNavigatorKey,
   routes: [
     ShellRoute(

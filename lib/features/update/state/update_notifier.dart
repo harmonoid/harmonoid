@@ -1,12 +1,19 @@
 import 'dart:async';
+import 'dart:ffi';
 import 'dart:io';
-import 'package:flutter/widgets.dart';
-import 'package:identity/identity.dart';
+
+import 'package:desktop_app_updater/desktop_app_updater.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as path;
 import 'package:url_launcher/url_launcher_string.dart';
 
 import 'package:harmonoid/core/configuration/configuration.dart';
-import 'package:harmonoid/features/update/api/latest_release_get.dart';
+import 'package:harmonoid/features/update/api/release_get.dart';
+import 'package:harmonoid/features/update/mappers/abi.dart';
 import 'package:harmonoid/features/update/models/github_release.dart';
+import 'package:harmonoid/features/update/update.dart';
+import 'package:harmonoid/features/update/welcome.dart';
 import 'package:harmonoid/utils/constants.dart';
 
 /// {@template update_notifier}
@@ -21,41 +28,74 @@ class UpdateNotifier extends ChangeNotifier {
   static const String kDownloadUrl = 'https://harmonoid.com/downloads';
   static const String kAndroidDownloadUrl = 'https://play.google.com/store/apps/details?id=com.alexmercerind.harmonoid';
   static const String kIOSDownloadUrl = 'https://apps.apple.com/us/app/harmonoid/id6787241125';
+  static const String kDesktopAutoUpdaterAppcastUrl = 'https://github.com/alexmercerind2/harmonoid-updates/blob/main';
+  static const String kDesktopAutoUpdaterPublicKey = 'MqSzzm7lUyti6vcR4gp8UXOXH7bfM3DEA3VKzW3uRt0=';
+  static const String kDesktopAutoUpdaterDirectoryName = 'Updates';
+  static const int kDesktopAutoUpdaterMaxAttemptCount = 5;
 
-  UpdateNotifier({required this.showUpdate}) {
-    unawaited(check());
+  static final UpdateNotifier instance = UpdateNotifier._();
+
+  /// {@macro update_notifier}
+  UpdateNotifier._() {
+    _desktopAutoUpdateInitialize();
   }
 
-  final Future<bool> Function() showUpdate;
+  AppUpdater? desktopAutoUpdater;
 
-  GithubRelease? latestRelease;
-  bool updateAvailable = false;
+  GithubRelease? manualUpdateRelease;
 
-  Future<void> check() async {
-    final latestReleaseGet = LatestReleaseGet();
-    final release = await latestReleaseGet();
-
-    if (release == null) return;
-
-    final skipInAppUpdateDialog = release.body.contains(kSkipInAppUpdateDialog);
-    final latestVersion = release.tagName;
-    const currentVersion = kVersion;
-
-    latestRelease = release;
-    updateAvailable = compareVersions(latestVersion, currentVersion);
-    notifyListeners();
-
-    if (Configuration.instance.updateCheckVersion != latestVersion && !skipInAppUpdateDialog && updateAvailable) {
-      final result = await showUpdate();
-      if (result) {
-        await download();
-      } else {
-        await Configuration.instance.set(updateCheckVersion: latestVersion);
-      }
+  Future<void> check({BuildContext? context}) async {
+    final desktopAutoUpdateEnabled = Configuration.instance.desktopAutoUpdate;
+    // Until the user installs a newer version by hand
+    final desktopAutoUpdateAttemptsFailed =
+        Configuration.instance.desktopAutoUpdateAttemptCount > kDesktopAutoUpdaterMaxAttemptCount && compareVersions(Configuration.instance.desktopAutoUpdateAttemptVersion, kVersion);
+    if (desktopAutoUpdater != null && desktopAutoUpdateEnabled && !desktopAutoUpdateAttemptsFailed) {
+      unawaited(_desktopAutoUpdateCheck());
+    } else {
+      await _manualUpdateCheck(context: context);
     }
   }
 
-  Future<void> download() {
+  Future<void> showWelcomeIfRequired(BuildContext context) async {
+    try {
+      // Welcome displayed previously
+      if (Configuration.instance.updateWelcomeVersion == kVersion) return;
+
+      // Fresh install
+      if (Configuration.instance.metaLaunchCount == 1) {
+        await Configuration.instance.set(updateWelcomeVersion: kVersion);
+        return;
+      }
+
+      final releaseGet = ReleaseGet();
+      final release = await releaseGet(tagName: kVersion);
+
+      // Network/API error
+      if (release == null) return;
+      // Dialog disabled by the update
+      if (release.body.contains(kSkipInAppUpdateDialog)) {
+        await Configuration.instance.set(updateWelcomeVersion: kVersion);
+        return;
+      }
+      // BuildContext not mounted
+      if (!context.mounted) return;
+
+      final result = await showWelcome(context, release);
+
+      if (!result) return;
+
+      // Ack'd by the user
+      await Configuration.instance.set(updateWelcomeVersion: kVersion);
+    } on ReleaseGetNotFoundException {
+      // No release for this version
+      await Configuration.instance.set(updateWelcomeVersion: kVersion);
+    } catch (exception, stacktrace) {
+      debugPrint(exception.toString());
+      debugPrint(stacktrace.toString());
+    }
+  }
+
+  Future<void> manualDownload() async {
     String url = kDownloadUrl;
     if (Platform.isAndroid) {
       url = kAndroidDownloadUrl;
@@ -63,6 +103,96 @@ class UpdateNotifier extends ChangeNotifier {
     if (Platform.isIOS) {
       url = kIOSDownloadUrl;
     }
-    return launchUrlString(url, mode: LaunchMode.externalApplication);
+    try {
+      await launchUrlString(url, mode: LaunchMode.externalApplication);
+    } catch (exception, stacktrace) {
+      debugPrint(exception.toString());
+      debugPrint(stacktrace.toString());
+    }
+  }
+
+  Future<void> _desktopAutoUpdateCheck() async {
+    try {
+      await desktopAutoUpdater?.check();
+    } on UpdateAlreadyDownloadedException {
+      // Waiting for restart()
+    } on UpdateFailedException catch (exception) {
+      // The launcher rolled this version back, exhaust all attempts to trigger manual update flow.
+      await _desktopAutoUpdateSetAttemptCount(exception.version, kDesktopAutoUpdaterMaxAttemptCount + 1);
+    } catch (exception, stacktrace) {
+      debugPrint(exception.toString());
+      debugPrint(stacktrace.toString());
+    }
+  }
+
+  Future<void> _manualUpdateCheck({BuildContext? context}) async {
+    try {
+      final releaseGet = ReleaseGet();
+      final release = await releaseGet();
+
+      // Network/API error
+      if (release == null) return;
+
+      manualUpdateRelease = compareVersions(release.tagName, kVersion) ? release : null;
+      notifyListeners();
+
+      // Already on a newer version
+      if (manualUpdateRelease == null) return;
+      // Dialog disabled by the update
+      if (release.body.contains(kSkipInAppUpdateDialog)) return;
+      // Update skipped previously
+      if (Configuration.instance.updateSkippedVersion == release.tagName) return;
+      // BuildContext not passed/mounted
+      if (context == null || !context.mounted) return;
+
+      final result = await showUpdate(context, release);
+
+      if (result) return;
+
+      // Skipped by the user
+      await Configuration.instance.set(updateSkippedVersion: release.tagName);
+    } catch (exception, stacktrace) {
+      debugPrint(exception.toString());
+      debugPrint(stacktrace.toString());
+    }
+  }
+
+  Future<void> _desktopAutoUpdateSetAttemptCount(String version, int count) async {
+    try {
+      await Configuration.instance.set(desktopAutoUpdateAttemptVersion: version, desktopAutoUpdateAttemptCount: count);
+      notifyListeners();
+    } catch (exception, stacktrace) {
+      debugPrint(exception.toString());
+      debugPrint(stacktrace.toString());
+    }
+  }
+
+  void _desktopAutoUpdateDownloadedVersionListener() {
+    final downloadedVersion = desktopAutoUpdater?.downloadedVersion.value;
+    if (downloadedVersion == null) return;
+    // A new version got downloaded, count it as an update attempt.
+    final count = Configuration.instance.desktopAutoUpdateAttemptVersion == downloadedVersion ? (Configuration.instance.desktopAutoUpdateAttemptCount + 1) : 1;
+    unawaited(_desktopAutoUpdateSetAttemptCount(downloadedVersion, count));
+  }
+
+  void _desktopAutoUpdateInitialize() {
+    // Development builds must not be replaced
+    if (!kReleaseMode) return;
+    if (!Platform.isLinux && !Platform.isMacOS && !Platform.isWindows) return;
+    try {
+      desktopAutoUpdater = AppUpdater(
+        configuration: AppUpdaterConfiguration(
+          appcastUrl: '$kDesktopAutoUpdaterAppcastUrl/${Abi.current().toAppcastFileName()}?raw=true',
+          publicKey: kDesktopAutoUpdaterPublicKey,
+          version: kVersion.substring(1),
+          directory: path.join(Configuration.instance.directory.path, kDesktopAutoUpdaterDirectoryName),
+          appUserModelId: kApplication,
+        ),
+      );
+      desktopAutoUpdater?.downloadedVersion.addListener(_desktopAutoUpdateDownloadedVersionListener);
+    } catch (exception, stacktrace) {
+      debugPrint(exception.toString());
+      debugPrint(stacktrace.toString());
+    }
   }
 }

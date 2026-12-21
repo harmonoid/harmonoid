@@ -5,10 +5,11 @@ on:
       - master
       - vnext
       - ci/darwin
+      - feat/desktop-auto-updates
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+# concurrency:
+#   group: ${{ github.workflow }}-${{ github.ref }}
+#   cancel-in-progress: true
 
 jobs:
   build_macos:
@@ -83,7 +84,19 @@ jobs:
           app_path="build/macos/Build/Products/Release/Harmonoid.app"
           zip_path="$RUNNER_TEMP/Harmonoid.app.zip"
 
-          codesign --force --deep --options runtime --timestamp \
+          sparkle="$app_path/Contents/Frameworks/Sparkle.framework"
+          for framework in "$app_path"/Contents/Frameworks/*.framework; do
+            if [ "$framework" != "$sparkle" ]; then
+              codesign --force --deep --options runtime --timestamp --sign "$MACOS_APPLICATION_SIGNING_IDENTITY" "$framework"
+            fi
+          done
+          # https://sparkle-project.org/documentation/sandboxing/#code-signing
+          codesign -f -s "$MACOS_APPLICATION_SIGNING_IDENTITY" -o runtime --timestamp "$sparkle/Versions/B/XPCServices/Installer.xpc"
+          codesign -f -s "$MACOS_APPLICATION_SIGNING_IDENTITY" -o runtime --timestamp --preserve-metadata=entitlements "$sparkle/Versions/B/XPCServices/Downloader.xpc"
+          codesign -f -s "$MACOS_APPLICATION_SIGNING_IDENTITY" -o runtime --timestamp "$sparkle/Versions/B/Autoupdate"
+          codesign -f -s "$MACOS_APPLICATION_SIGNING_IDENTITY" -o runtime --timestamp "$sparkle/Versions/B/Updater.app"
+          codesign -f -s "$MACOS_APPLICATION_SIGNING_IDENTITY" -o runtime --timestamp "$sparkle"
+          codesign --force --options runtime --timestamp \
             --entitlements macos/Runner/Release.entitlements \
             --sign "$MACOS_APPLICATION_SIGNING_IDENTITY" \
             "$app_path"
@@ -138,7 +151,7 @@ jobs:
           draft: true
           prerelease: false
           tag_name: "vnext"
-          files: harmonoid-macos-*.dmg
+          files: harmonoid-macos-universal.dmg
           token: ${{ secrets.ACCESS_TOKEN_2 }}
       - name: Upload Release (Snapshot)
         uses: softprops/action-gh-release@v1
@@ -150,8 +163,21 @@ jobs:
           prerelease: true
           body: ${{ github.sha }}
           tag_name: snapshot
-          files: harmonoid-macos-*.dmg
+          files: harmonoid-macos-universal.dmg
           token: ${{ secrets.ACCESS_TOKEN }}
+      - name: Bundle Update
+        run: ditto -c -k --keepParent build/macos/Build/Products/Release/Harmonoid.app harmonoid-macos-universal.zip
+      - name: Upload Update
+        uses: softprops/action-gh-release@v1
+        env:
+          GITHUB_REPOSITORY: ${{ secrets.REPOSITORY_3 }}
+        with:
+          repository: ${{ secrets.REPOSITORY_3 }}
+          draft: true
+          prerelease: false
+          tag_name: "vnext"
+          files: harmonoid-macos-universal.zip
+          token: ${{ secrets.ACCESS_TOKEN_2 }}
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
@@ -183,6 +209,11 @@ jobs:
           $content = Get-Content $file -Raw
           $content = $content.Replace("return kIsWeb ? SystemMouseCursors.click : SystemMouseCursors.basic;", "return SystemMouseCursors.click;")
           Set-Content -Path $file -Value $content -NoNewline
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: external/desktop_app_updater/launcher/go.mod
+          cache: false
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
       - name: Build SMTC DLL
@@ -209,6 +240,8 @@ jobs:
         with:
           fileName: "certificate.pfx"
           encodedString: ${{ secrets.CERTIFICATE }}
+      - name: Bundle Launcher
+        run: dart run desktop_app_updater:bundle com.alexmercerind.harmonoid
       - name: Sign Executable
         run: |
           $signtool = "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\signtool.exe"
@@ -217,7 +250,7 @@ jobs:
               Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
           }
           if (-not $signtool) { Write-Error "signtool.exe not found under Windows Kits"; exit 1 }
-          & $signtool sign /tr http://timestamp.digicert.com /td sha256 /fd sha256 /f "${{ steps.create_pfx.outputs.filePath }}" /p ${{ secrets.PASSWORD }} "build/windows/x64/runner/Release/harmonoid.exe"
+          & $signtool sign /tr http://timestamp.digicert.com /td sha256 /fd sha256 /f "${{ steps.create_pfx.outputs.filePath }}" /p ${{ secrets.PASSWORD }} "build/windows/x64/runner/Release/harmonoid.exe" "build/windows/x64/runner/Release/app/harmonoid.exe"
       - name: Bundle Executable
         run: |
           cp -r build/windows/x64/runner/Release harmonoid-windows-x64-exe
@@ -262,6 +295,19 @@ jobs:
             Output/harmonoid-windows-x64-setup.exe
             harmonoid-windows-x64-exe.zip
           token: ${{ secrets.ACCESS_TOKEN }}
+      - name: Bundle Update
+        run: tar.exe -a -c -f harmonoid-windows-x64.zip -C build/windows/x64/runner/Release/app .
+      - name: Upload Update
+        uses: softprops/action-gh-release@v1
+        env:
+          GITHUB_REPOSITORY: ${{ secrets.REPOSITORY_3 }}
+        with:
+          repository: ${{ secrets.REPOSITORY_3 }}
+          draft: true
+          prerelease: false
+          tag_name: "vnext"
+          files: harmonoid-windows-x64.zip
+          token: ${{ secrets.ACCESS_TOKEN_2 }}
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
@@ -294,6 +340,11 @@ jobs:
           Set-Content -Path $file -Value $content -NoNewline
       - name: Install Flutter
         run: flutter doctor
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: external/desktop_app_updater/launcher/go.mod
+          cache: false
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
       - name: Build SMTC DLL
@@ -320,6 +371,8 @@ jobs:
         with:
           fileName: "certificate.pfx"
           encodedString: ${{ secrets.CERTIFICATE }}
+      - name: Bundle Launcher
+        run: dart run desktop_app_updater:bundle com.alexmercerind.harmonoid
       - name: Sign Executable
         run: |
           $signtool = "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\signtool.exe"
@@ -328,7 +381,7 @@ jobs:
               Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
           }
           if (-not $signtool) { Write-Error "signtool.exe not found under Windows Kits"; exit 1 }
-          & $signtool sign /tr http://timestamp.digicert.com /td sha256 /fd sha256 /f "${{ steps.create_pfx.outputs.filePath }}" /p ${{ secrets.PASSWORD }} "build/windows/arm64/runner/Release/harmonoid.exe"
+          & $signtool sign /tr http://timestamp.digicert.com /td sha256 /fd sha256 /f "${{ steps.create_pfx.outputs.filePath }}" /p ${{ secrets.PASSWORD }} "build/windows/arm64/runner/Release/harmonoid.exe" "build/windows/arm64/runner/Release/app/harmonoid.exe"
       - name: Bundle Executable
         run: |
           cp -r build/windows/arm64/runner/Release harmonoid-windows-arm64-exe
@@ -373,6 +426,19 @@ jobs:
             Output/harmonoid-windows-arm64-setup.exe
             harmonoid-windows-arm64-exe.zip
           token: ${{ secrets.ACCESS_TOKEN }}
+      - name: Bundle Update
+        run: tar.exe -a -c -f harmonoid-windows-arm64.zip -C build/windows/arm64/runner/Release/app .
+      - name: Upload Update
+        uses: softprops/action-gh-release@v1
+        env:
+          GITHUB_REPOSITORY: ${{ secrets.REPOSITORY_3 }}
+        with:
+          repository: ${{ secrets.REPOSITORY_3 }}
+          draft: true
+          prerelease: false
+          tag_name: "vnext"
+          files: harmonoid-windows-arm64.zip
+          token: ${{ secrets.ACCESS_TOKEN_2 }}
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
@@ -397,6 +463,11 @@ jobs:
           flutterRoot="$(cd "$(dirname "$(command -v flutter)")/.." && pwd)"
           sed -i.bak 's/return kIsWeb ? SystemMouseCursors\.click : SystemMouseCursors\.basic;/return SystemMouseCursors.click;/' "$flutterRoot/packages/flutter/lib/src/widgets/widget_state.dart"
           rm "$flutterRoot/packages/flutter/lib/src/widgets/widget_state.dart.bak"
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: external/desktop_app_updater/launcher/go.mod
+          cache: false
       - name: Install Dependencies
         run: |
           sudo apt-get update
@@ -417,6 +488,8 @@ jobs:
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
             --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ secrets.SUPABASE_PUBLISHABLE_KEY }} \
             --dart-define=REVENUECAT_API_KEY=''
+      - name: Bundle Launcher
+        run: dart run desktop_app_updater:bundle com.alexmercerind.harmonoid
       - name: Stage Package Files
         run: |
           cp -fr build/linux/x64/release/bundle linux/debian/usr/share/harmonoid
@@ -462,6 +535,19 @@ jobs:
           tag_name: snapshot
           files: harmonoid-linux-*
           token: ${{ secrets.ACCESS_TOKEN }}
+      - name: Bundle Update
+        run: tar czf harmonoid-linux-x64.tar.gz -C build/linux/x64/release/bundle/app .
+      - name: Upload Update
+        uses: softprops/action-gh-release@v1
+        env:
+          GITHUB_REPOSITORY: ${{ secrets.REPOSITORY_3 }}
+        with:
+          repository: ${{ secrets.REPOSITORY_3 }}
+          draft: true
+          prerelease: false
+          tag_name: "vnext"
+          files: harmonoid-linux-x64.tar.gz
+          token: ${{ secrets.ACCESS_TOKEN_2 }}
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
@@ -486,6 +572,11 @@ jobs:
           flutterRoot="$(cd "$(dirname "$(command -v flutter)")/.." && pwd)"
           sed -i.bak 's/return kIsWeb ? SystemMouseCursors\.click : SystemMouseCursors\.basic;/return SystemMouseCursors.click;/' "$flutterRoot/packages/flutter/lib/src/widgets/widget_state.dart"
           rm "$flutterRoot/packages/flutter/lib/src/widgets/widget_state.dart.bak"
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: external/desktop_app_updater/launcher/go.mod
+          cache: false
       - name: Install Dependencies
         run: |
           sudo apt-get update
@@ -506,6 +597,8 @@ jobs:
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
             --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ secrets.SUPABASE_PUBLISHABLE_KEY }} \
             --dart-define=REVENUECAT_API_KEY=''
+      - name: Bundle Launcher
+        run: dart run desktop_app_updater:bundle com.alexmercerind.harmonoid
       - name: Stage Package Files
         run: |
           cp -fr build/linux/arm64/release/bundle linux/debian/usr/share/harmonoid
@@ -551,6 +644,19 @@ jobs:
           tag_name: snapshot
           files: harmonoid-linux-aarch64*
           token: ${{ secrets.ACCESS_TOKEN }}
+      - name: Bundle Update
+        run: tar czf harmonoid-linux-arm64.tar.gz -C build/linux/arm64/release/bundle/app .
+      - name: Upload Update
+        uses: softprops/action-gh-release@v1
+        env:
+          GITHUB_REPOSITORY: ${{ secrets.REPOSITORY_3 }}
+        with:
+          repository: ${{ secrets.REPOSITORY_3 }}
+          draft: true
+          prerelease: false
+          tag_name: "vnext"
+          files: harmonoid-linux-arm64.tar.gz
+          token: ${{ secrets.ACCESS_TOKEN_2 }}
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:

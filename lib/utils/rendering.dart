@@ -219,7 +219,6 @@ Future<String> showInput(
                       ctx.pop();
                     }
                   },
-                  style: Theme.of(ctx).textTheme.bodyLarge,
                   decoration: InputDecoration(hintText: subtitle),
                 ),
               ),

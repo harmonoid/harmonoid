@@ -72,6 +72,7 @@ class Values {
   late String DISPLAY_UPON_PLAYBACK;
   late String DISPLAY_VOLUME_SLIDER;
   late String DONE;
+  late String DOWNLOADING_UPDATE;
   late String EDIT;
   late String EDIT_ALBUM_PARAMETERS_SUBTITLE;
   late String EDIT_ALBUM_PARAMETERS_TITLE;
@@ -80,6 +81,7 @@ class Values {
   late String EDIT_TAGS;
   late String EMAIL;
   late String ENABLE_ANIMATION_EFFECTS;
+  late String ENABLE_AUTO_UPDATES;
   late String ENABLE_NOTIFICATION_LYRICS;
   late String ENABLE_NOW_PLAYING_RIPPLE_EFFECT;
   late String END;
@@ -253,6 +255,8 @@ class Values {
   late String REPLAYGAIN;
   late String RESET_PITCH;
   late String RESET_SPEED;
+  late String RESTART_TO_UPDATE;
+  late String RESTART_TO_UPDATE_TOOLTIP;
   late String RESTORE;
   late String RESTORE_DEFAULTS;
   late String RESULTS_FOR_QUERY;
@@ -340,6 +344,7 @@ class Values {
   late String UNMUTE;
   late String UNSELECT;
   late String UPDATE_AVAILABLE;
+  late String UPDATE_AVAILABLE_TOOLTIP;
   late String URL;
   late String USER_TOKEN;
   late String USE_COLOR_PALETTE;
@@ -347,6 +352,7 @@ class Values {
   late String VALUE;
   late String VOLUME_BOOST;
   late String WARNING;
+  late String WELCOME_TO_LATEST_VERSION;
   late String X;
   late String YEAR;
   late String YES;

@@ -17,9 +17,7 @@ class UserButton extends StatelessWidget {
 
         return ActionChip(
           onPressed: () => email == null ? showLogin(context) : showLogout(context),
-          padding: const EdgeInsets.all(4.0),
           label: email == null ? Text(Localization.instance.LOGIN) : Text(Localization.instance.LOGOUT),
-          labelStyle: Theme.of(context).textTheme.bodySmall,
         );
       },
     );

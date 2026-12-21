@@ -60,6 +60,21 @@ class _MiscellaneousSectionState extends State<MiscellaneousSection> {
         if ( /* DESKTOP */ isDesktop)
           ListItem(
             trailing: Switch(
+              value: Configuration.instance.desktopAutoUpdate,
+              onChanged: (value) async {
+                await Configuration.instance.set(desktopAutoUpdate: value);
+                setState(() {});
+              },
+            ),
+            title: Localization.instance.ENABLE_AUTO_UPDATES,
+            onTap: () async {
+              await Configuration.instance.set(desktopAutoUpdate: !Configuration.instance.desktopAutoUpdate);
+              setState(() {});
+            },
+          ),
+        if ( /* DESKTOP */ isDesktop)
+          ListItem(
+            trailing: Switch(
               value: Configuration.instance.lrcFromDirectory,
               onChanged: (value) async {
                 await Configuration.instance.set(lrcFromDirectory: value);

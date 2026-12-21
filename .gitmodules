@@ -29,3 +29,6 @@
 [submodule "external/connections"]
 	path = external/connections
 	url = https://github.com/harmonoid/connections.git
+[submodule "external/desktop_app_updater"]
+	path = external/desktop_app_updater
+	url = https://github.com/alexmercerind/desktop_app_updater.git

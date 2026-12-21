@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
+
 import 'package:adaptive_layouts/adaptive_layouts.dart';
 import 'package:material_ui/material_ui.dart' hide Intent;
 import 'package:flutter/gestures.dart';
@@ -33,7 +34,6 @@ import 'package:harmonoid/features/media_library/mobile/mobile_media_library_sea
 import 'package:harmonoid/features/media_library/tag_editor/tag_editor_demo.dart';
 import 'package:harmonoid/routing/router.dart';
 import 'package:harmonoid/features/update/state/update_notifier.dart';
-import 'package:harmonoid/features/update/update.dart';
 import 'package:harmonoid/features/user/login/login.dart';
 import 'package:harmonoid/utils/actions.dart';
 import 'package:harmonoid/utils/constants.dart';
@@ -59,17 +59,33 @@ class HarmonoidAppState extends State<HarmonoidApp> with WidgetsBindingObserver 
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      unawaited(SplashConfigNotifier.instance.refresh());
+      // Missing directories
       final hasInaccessibleDirectories = await MediaLibraryInaccessibleDirectoriesScreen.showIfRequired(context);
       if (!hasInaccessibleDirectories && Configuration.instance.mediaLibraryRefreshUponStart) {
         FileSystemMediaLibrary.instance.refresh();
       }
+      // Intent
       await Intent.instance.notify(playbackState: Configuration.instance.mediaPlayerPlaybackState);
       // HACK: It is very difficult to pass the entry point arguments to main like other platforms.
       //       This must be done after the [Player] instance inside [MediaPlayer] is initialized.
       if (Platform.isMacOS) {
         await const MethodChannel('com.alexmercerind/window_plus').invokeMethod('notifyUrls');
       }
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Update
+      try {
+        await UpdateNotifier.instance.desktopAutoUpdater?.markHealthy();
+      } catch (exception, stacktrace) {
+        debugPrint(exception.toString());
+        debugPrint(stacktrace.toString());
+      }
+      await UpdateNotifier.instance.showWelcomeIfRequired(context);
+      await UpdateNotifier.instance.check(context: context);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Splash
+      SplashConfigNotifier.instance.refresh();
     });
   }
 
@@ -121,7 +137,7 @@ class HarmonoidAppState extends State<HarmonoidApp> with WidgetsBindingObserver 
         ChangeNotifierProvider(create: (_) => LyricsNotifier.instance),
         ChangeNotifierProvider(create: (_) => NowPlayingColorPaletteNotifier.instance),
         Provider(create: (_) => NowPlayingMobileNotifier.instance),
-        ChangeNotifierProvider(create: (_) => UpdateNotifier(showUpdate: () => showUpdate(context))),
+        ChangeNotifierProvider(create: (_) => UpdateNotifier.instance),
         ChangeNotifierProvider(
           lazy: false,
           create: (_) => UserNotifierFactory.create(),
@@ -136,7 +152,10 @@ class HarmonoidAppState extends State<HarmonoidApp> with WidgetsBindingObserver 
             version: kVersion,
             userNotifier: ctx.read(),
             functions: SubscriptionFunctions(
-              updateAvailable: () => context.read<UpdateNotifier>().updateAvailable,
+              updateAvailable: () {
+                final updateNotifier = context.read<UpdateNotifier>();
+                return updateNotifier.manualUpdateRelease != null || updateNotifier.desktopAutoUpdater?.availableVersion.value != null;
+              },
               getSubscriptionConfig: () async {
                 final remoteConfigProvider = RemoteConfigProvider();
                 final response = await remoteConfigProvider.get(RemoteConfigKey.subscriptionPurchaseConfig);
@@ -145,7 +164,7 @@ class HarmonoidAppState extends State<HarmonoidApp> with WidgetsBindingObserver 
                 }
                 return null;
               },
-              showUpdate: () => showUpdate(context),
+              showUpdate: () => context.read<UpdateNotifier>().manualDownload(),
               showLogin: () => showLogin(context),
               onSubscriptionUpdate: subscriptionNotifierOnSubscriptionUpdate,
               onSubscriptionError: (state) {

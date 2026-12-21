@@ -77,6 +77,7 @@ class LocalizationBase extends Values {
     DISPLAY_UPON_PLAYBACK = map['DISPLAY_UPON_PLAYBACK']!;
     DISPLAY_VOLUME_SLIDER = map['DISPLAY_VOLUME_SLIDER']!;
     DONE = map['DONE']!;
+    DOWNLOADING_UPDATE = map['DOWNLOADING_UPDATE']!;
     EDIT = map['EDIT']!;
     EDIT_ALBUM_PARAMETERS_SUBTITLE = map['EDIT_ALBUM_PARAMETERS_SUBTITLE']!;
     EDIT_ALBUM_PARAMETERS_TITLE = map['EDIT_ALBUM_PARAMETERS_TITLE']!;
@@ -85,6 +86,7 @@ class LocalizationBase extends Values {
     EDIT_TAGS = map['EDIT_TAGS']!;
     EMAIL = map['EMAIL']!;
     ENABLE_ANIMATION_EFFECTS = map['ENABLE_ANIMATION_EFFECTS']!;
+    ENABLE_AUTO_UPDATES = map['ENABLE_AUTO_UPDATES']!;
     ENABLE_NOTIFICATION_LYRICS = map['ENABLE_NOTIFICATION_LYRICS']!;
     ENABLE_NOW_PLAYING_RIPPLE_EFFECT = map['ENABLE_NOW_PLAYING_RIPPLE_EFFECT']!;
     END = map['END']!;
@@ -258,6 +260,8 @@ class LocalizationBase extends Values {
     REPLAYGAIN = map['REPLAYGAIN']!;
     RESET_PITCH = map['RESET_PITCH']!;
     RESET_SPEED = map['RESET_SPEED']!;
+    RESTART_TO_UPDATE = map['RESTART_TO_UPDATE']!;
+    RESTART_TO_UPDATE_TOOLTIP = map['RESTART_TO_UPDATE_TOOLTIP']!;
     RESTORE = map['RESTORE']!;
     RESTORE_DEFAULTS = map['RESTORE_DEFAULTS']!;
     RESULTS_FOR_QUERY = map['RESULTS_FOR_QUERY']!;
@@ -345,6 +349,7 @@ class LocalizationBase extends Values {
     UNMUTE = map['UNMUTE']!;
     UNSELECT = map['UNSELECT']!;
     UPDATE_AVAILABLE = map['UPDATE_AVAILABLE']!;
+    UPDATE_AVAILABLE_TOOLTIP = map['UPDATE_AVAILABLE_TOOLTIP']!;
     URL = map['URL']!;
     USER_TOKEN = map['USER_TOKEN']!;
     USE_COLOR_PALETTE = map['USE_COLOR_PALETTE']!;
@@ -352,6 +357,7 @@ class LocalizationBase extends Values {
     VALUE = map['VALUE']!;
     VOLUME_BOOST = map['VOLUME_BOOST']!;
     WARNING = map['WARNING']!;
+    WELCOME_TO_LATEST_VERSION = map['WELCOME_TO_LATEST_VERSION']!;
     X = map['X']!;
     YEAR = map['YEAR']!;
     YES = map['YES']!;

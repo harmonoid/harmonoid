@@ -358,7 +358,6 @@ class NowPlayingAudioControlPanelState extends State<NowPlayingAudioControlPanel
                     controller: replayGainPreamp.textEditingController,
                     onChanged: (value) => mediaPlayer.setReplayGainPreamp(double.tryParse(value) ?? 1.0),
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge,
                     textAlignVertical: TextAlignVertical.center,
                     decoration: InputDecoration(
                       hintText: 'NaN',
@@ -424,7 +423,6 @@ class NowPlayingAudioControlPanelState extends State<NowPlayingAudioControlPanel
                     controller: rate.textEditingController,
                     onChanged: (value) => mediaPlayer.setRate(double.tryParse(value) ?? 1.0),
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge,
                     textAlignVertical: TextAlignVertical.center,
                     decoration: InputDecoration(
                       hintText: 'NaN',
@@ -477,7 +475,6 @@ class NowPlayingAudioControlPanelState extends State<NowPlayingAudioControlPanel
                     controller: pitch.textEditingController,
                     onChanged: (value) => mediaPlayer.setPitch(double.tryParse(value) ?? 1.0),
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge,
                     textAlignVertical: TextAlignVertical.center,
                     decoration: InputDecoration(
                       hintText: 'NaN',
@@ -530,7 +527,6 @@ class NowPlayingAudioControlPanelState extends State<NowPlayingAudioControlPanel
                     controller: volume.textEditingController,
                     onChanged: (value) => mediaPlayer.setVolume(double.tryParse(value) ?? 100.0),
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge,
                     textAlignVertical: TextAlignVertical.center,
                     decoration: InputDecoration(
                       hintText: 'NaN',

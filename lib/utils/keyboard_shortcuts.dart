@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:media_library/media_library.dart';
 
 import 'package:harmonoid/core/media_player/media_player.dart';
-import 'package:harmonoid/features/media_library/media_library_screen.dart';
+import 'package:harmonoid/features/media_library/desktop/desktop_media_library_search_field.dart';
 import 'package:harmonoid/routing/router.dart';
 import 'package:harmonoid/routing/utils/constants.dart';
 import 'package:provider/provider.dart';
@@ -30,8 +30,8 @@ class KeyboardShortcuts {
     const SingleActivator(LogicalKeyboardKey.mediaPlayPause): MediaPlayer.instance.playOrPause,
     const SingleActivator(LogicalKeyboardKey.mediaTrackNext): MediaPlayer.instance.next,
     const SingleActivator(LogicalKeyboardKey.mediaTrackPrevious): MediaPlayer.instance.previous,
-    SingleActivator(LogicalKeyboardKey.keyF, control: control, meta: !control): MediaLibraryScreenState.desktopSearchQueryTextFieldFocusNode.requestFocus,
-    SingleActivator(LogicalKeyboardKey.keyS, control: control, meta: !control): MediaLibraryScreenState.desktopSearchQueryTextFieldFocusNode.requestFocus,
+    SingleActivator(LogicalKeyboardKey.keyF, control: control, meta: !control): DesktopMediaLibrarySearchFieldState.focusNode.requestFocus,
+    SingleActivator(LogicalKeyboardKey.keyS, control: control, meta: !control): DesktopMediaLibrarySearchFieldState.focusNode.requestFocus,
     SingleActivator(LogicalKeyboardKey.keyQ, control: control, meta: !control): SystemNavigator.pop,
     SingleActivator(LogicalKeyboardKey.keyR, control: control, meta: !control): mediaLibrary.refresh,
     SingleActivator(LogicalKeyboardKey.arrowLeft, control: control, meta: !control): router.pop,

@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'package:adaptive_layouts/adaptive_layouts.dart';
 import 'package:material_ui/material_ui.dart' hide Intent;
 import 'package:flutter/rendering.dart';
@@ -21,6 +20,7 @@ import 'package:harmonoid/mappers/media_library_tab.dart';
 import 'package:harmonoid/features/media_library/models/media_library_tab.dart';
 import 'package:harmonoid/features/now_playing/state/now_playing_mobile_notifier.dart';
 import 'package:harmonoid/features/media_library/desktop/desktop_media_library_floating_sort_button.dart';
+import 'package:harmonoid/features/media_library/desktop/desktop_media_library_search_field.dart';
 import 'package:harmonoid/features/media_library/media_library_create_playlist_button.dart';
 import 'package:harmonoid/features/media_library/media_library_no_items_banner.dart';
 import 'package:harmonoid/features/media_library/media_library_refresh_button.dart';
@@ -29,11 +29,9 @@ import 'package:harmonoid/features/media_library/refresh_indicator/desktop/deskt
 import 'package:harmonoid/features/media_library/state/media_library_scroll_view_builder_data_provider.dart';
 import 'package:harmonoid/features/now_playing/utils/dimensions.dart';
 import 'package:harmonoid/routing/utils/constants.dart';
-import 'package:harmonoid/features/update/update_button.dart';
 import 'package:harmonoid/utils/constants.dart';
 import 'package:harmonoid/utils/dimensions.dart';
 import 'package:harmonoid/utils/rendering.dart';
-import 'package:harmonoid/utils/widgets.dart';
 
 class MediaLibraryScreen extends StatefulWidget {
   final Widget child;
@@ -45,12 +43,9 @@ class MediaLibraryScreen extends StatefulWidget {
 }
 
 class MediaLibraryScreenState extends State<MediaLibraryScreen> {
-  static final FocusNode desktopSearchQueryTextFieldFocusNode = FocusNode();
-
   late final AnimationDuration? _duration = Theme.of(context).extension<AnimationDuration>();
 
   final ValueNotifier<bool> _desktopAppBarElevatedNotifier = ValueNotifier<bool>(false);
-  final TextEditingController _desktopSearchQueryTextEditingController = TextEditingController();
   final ValueNotifier<bool> _desktopMediaLibrarySortButtonFloatingNotifier = ValueNotifier(false);
   final ValueNotifier<double> _mobileMediaLibrarySearchBarOffsetNotifier = ValueNotifier<double>(0.0);
   final ValueNotifier<double> _mobileMediaLibraryRefreshButtonOffsetNotifier = ValueNotifier<double>(0.0);
@@ -80,7 +75,6 @@ class MediaLibraryScreenState extends State<MediaLibraryScreen> {
   void dispose() {
     _desktopMediaLibrarySortButtonFloatingNotifier.dispose();
     _desktopAppBarElevatedNotifier.dispose();
-    _desktopSearchQueryTextEditingController.dispose();
     _mobileMediaLibrarySearchBarOffsetNotifier.dispose();
     _mobileMediaLibraryRefreshButtonOffsetNotifier.dispose();
     super.dispose();
@@ -232,46 +226,13 @@ class MediaLibraryScreenState extends State<MediaLibraryScreen> {
                                   },
                                 ).toList() +
                                 [
-                                  const Spacer(),
                                   const SizedBox(width: 8.0),
-                                  SizedBox(
-                                    height: 40.0,
-                                    width: 280.0,
-                                    child: DefaultTextFormField(
-                                      focusNode: desktopSearchQueryTextFieldFocusNode,
-                                      controller: _desktopSearchQueryTextEditingController,
-                                      onFieldSubmitted: (value) async {
-                                        context.push(Uri(path: '/$kMediaLibraryPath/$kSearchPath', queryParameters: {kSearchArgQuery: value}).toString());
-                                        await Future.delayed(MaterialRoute.animationDuration?.medium ?? const Duration(milliseconds: 300));
-                                        desktopSearchQueryTextFieldFocusNode.requestFocus();
-                                      },
-                                      style: Theme.of(context).textTheme.bodyMedium,
-                                      textAlignVertical: TextAlignVertical.center,
-                                      decoration: InputDecoration(
-                                        isCollapsed: true,
-                                        hintText: Localization.instance.SEARCH_BANNER_SUBTITLE,
-                                        suffixIcon: GestureDetector(
-                                          onTap: () async {
-                                            context.push(Uri(path: '/$kMediaLibraryPath/$kSearchPath', queryParameters: {kSearchArgQuery: _desktopSearchQueryTextEditingController.text}).toString());
-                                            await Future.delayed(MaterialRoute.animationDuration?.medium ?? const Duration(milliseconds: 300));
-                                            desktopSearchQueryTextFieldFocusNode.requestFocus();
-                                          },
-                                          child: Transform.rotate(
-                                            angle: pi / 2,
-                                            child: Tooltip(
-                                              message: Localization.instance.SEARCH,
-                                              child: Icon(
-                                                Icons.search,
-                                                size: 20.0,
-                                                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
+                                  const Expanded(
+                                    child: Align(
+                                      alignment: AlignmentDirectional.centerEnd,
+                                      child: DesktopMediaLibrarySearchField(),
                                     ),
                                   ),
-                                  const SizedBox(width: 8.0),
                                   IconButton(
                                     tooltip: Localization.instance.OPEN_FILE_OR_URL,
                                     icon: const Icon(Icons.file_open),
@@ -310,7 +271,6 @@ class MediaLibraryScreenState extends State<MediaLibraryScreen> {
                                     splashRadius: 18.0,
                                     color: Theme.of(context).appBarTheme.actionsIconTheme?.color,
                                   ),
-                                  const UpdateButton(),
                                 ],
                           ),
                         ),

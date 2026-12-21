@@ -24,5 +24,10 @@
 	<true/>
 	<key>com.apple.security.network.server</key>
 	<true/>
+	<key>com.apple.security.temporary-exception.mach-lookup.global-name</key>
+	<array>
+		<string>com.harmonoid-spks</string>
+		<string>com.harmonoid-spki</string>
+	</array>
 </dict>
 </plist>

@@ -230,9 +230,7 @@ class _TagEditorScreenState extends State<TagEditorScreen> with ScrollController
           context.read<TagEditorNotifier>().setFromTrackSearchResult(result);
         }
       },
-      padding: const EdgeInsets.all(4.0),
       label: Text(Localization.instance.TAG_EDITOR_FILL_FROM_INTERNET),
-      labelStyle: Theme.of(context).textTheme.bodySmall,
     );
   }
 
