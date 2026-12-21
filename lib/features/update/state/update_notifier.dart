@@ -167,12 +167,13 @@ class UpdateNotifier extends ChangeNotifier {
     }
   }
 
-  void _desktopAutoUpdateDownloadedVersionListener() {
-    final downloadedVersion = desktopAutoUpdater?.downloadedVersion.value;
-    if (downloadedVersion == null) return;
-    // A new version got downloaded, count it as an update attempt.
-    final count = Configuration.instance.desktopAutoUpdateAttemptVersion == downloadedVersion ? (Configuration.instance.desktopAutoUpdateAttemptCount + 1) : 1;
-    unawaited(_desktopAutoUpdateSetAttemptCount(downloadedVersion, count));
+  void _desktopAutoUpdateDownloadProgressListener() {
+    final downloadProgress = desktopAutoUpdater?.downloadProgress.value;
+    final availableVersion = desktopAutoUpdater?.availableVersion.value;
+    if (downloadProgress != 1.0 || availableVersion == null) return;
+    // A new version got downloaded, count it as an update attempt, so failures in extraction, validation & installation count too.
+    final count = Configuration.instance.desktopAutoUpdateAttemptVersion == availableVersion ? (Configuration.instance.desktopAutoUpdateAttemptCount + 1) : 1;
+    unawaited(_desktopAutoUpdateSetAttemptCount(availableVersion, count));
   }
 
   void _desktopAutoUpdateInitialize() {
@@ -189,7 +190,7 @@ class UpdateNotifier extends ChangeNotifier {
           appUserModelId: kApplication,
         ),
       );
-      desktopAutoUpdater?.downloadedVersion.addListener(_desktopAutoUpdateDownloadedVersionListener);
+      desktopAutoUpdater?.downloadProgress.addListener(_desktopAutoUpdateDownloadProgressListener);
     } catch (exception, stacktrace) {
       debugPrint(exception.toString());
       debugPrint(stacktrace.toString());
