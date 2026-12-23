@@ -76,6 +76,65 @@ class _AlbumItemState extends State<AlbumItem> {
   }
 
   Widget _buildDesktopLayout(BuildContext context) {
+    final image = Image(
+      width: widget.width,
+      height: widget.width,
+      fit: BoxFit.cover,
+      image: cover(
+        item: widget.album,
+        cacheWidth: (widget.width * MediaQuery.of(context).devicePixelRatio).toInt(),
+      ),
+      gaplessPlayback: true,
+    );
+    final details = Expanded(
+      child: Container(
+        width: widget.width,
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.max,
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.album.displayTitle,
+              style: Theme.of(context).textTheme.titleSmall,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            if (widget.album.displaySubtitle.isNotEmpty)
+              Text(
+                widget.album.displaySubtitle,
+                style: Theme.of(context).textTheme.bodySmall,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+          ],
+        ),
+      ),
+    );
+
+    // SCROLL PERF: Items are mounted in bulk on every frame while the scrollbar thumb is held
+    if (ScrollbarThumbDrag.maybeOf(context)?.dragging == true) {
+      return PlaceholderCard(
+        margin: EdgeInsets.zero,
+        color: color,
+        elevation: elevation,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: SizedBox(
+          width: widget.width,
+          height: widget.height,
+          child: Column(
+            children: [
+              image,
+              details,
+            ],
+          ),
+        ),
+      );
+    }
+
     return ContextMenuListener(
       onSecondaryPress: (position) {
         onSecondaryPress(context, position: position);
@@ -98,47 +157,10 @@ class _AlbumItemState extends State<AlbumItem> {
                   child: SizedBox(
                     width: widget.width,
                     height: widget.width,
-                    child: ScaleOnHover(
-                      child: Image(
-                        width: widget.width,
-                        height: widget.width,
-                        fit: BoxFit.cover,
-                        image: cover(
-                          item: widget.album,
-                          cacheWidth: (widget.width * MediaQuery.of(context).devicePixelRatio).toInt(),
-                        ),
-                        gaplessPlayback: true,
-                      ),
-                    ),
+                    child: ScaleOnHover(child: image),
                   ),
                 ),
-                Expanded(
-                  child: Container(
-                    width: widget.width,
-                    alignment: Alignment.centerLeft,
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.max,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.album.displayTitle,
-                          style: Theme.of(context).textTheme.titleSmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        if (widget.album.displaySubtitle.isNotEmpty)
-                          Text(
-                            widget.album.displaySubtitle,
-                            style: Theme.of(context).textTheme.bodySmall,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
+                details,
               ],
             ),
           ),

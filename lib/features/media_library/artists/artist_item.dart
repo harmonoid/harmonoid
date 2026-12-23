@@ -70,6 +70,56 @@ class _ArtistItemState extends State<ArtistItem> {
   }
 
   Widget _buildDesktopLayout(BuildContext context) {
+    final image = SizedBox(
+      width: widget.width,
+      height: widget.width,
+      child: ArtistImage(
+        artist: widget.artist,
+        cacheWidth: (widget.width * MediaQuery.of(context).devicePixelRatio).toInt(),
+      ),
+    );
+    final title = Expanded(
+      child: Container(
+        width: widget.width,
+        alignment: Alignment.center,
+        child: Text(
+          _title,
+          style: Theme.of(context).textTheme.titleSmall,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+
+    // SCROLL PERF: Items are mounted in bulk on every frame while the scrollbar thumb is held
+    if (ScrollbarThumbDrag.maybeOf(context)?.dragging == true) {
+      return SizedBox(
+        width: widget.width,
+        height: widget.height,
+        child: Column(
+          children: [
+            PlaceholderCard(
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              shape: const CircleBorder(),
+              child: Container(
+                width: widget.width,
+                height: widget.width,
+                padding: const EdgeInsets.all(4.0),
+                child: ClipOval(
+                  child: ColoredBox(
+                    color: Theme.of(context).cardTheme.color ?? Theme.of(context).canvasColor,
+                    child: image,
+                  ),
+                ),
+              ),
+            ),
+            title,
+          ],
+        ),
+      );
+    }
+
     return ContextMenuListener(
       onSecondaryPress: (position) {
         onSecondaryPress(context, position: position);
@@ -94,34 +144,14 @@ class _ArtistItemState extends State<ArtistItem> {
                       color: Theme.of(context).cardTheme.color,
                       child: InkWell(
                         onTap: navigate,
-                        child: ScaleOnHover(
-                          child: SizedBox(
-                            width: widget.width,
-                            height: widget.width,
-                            child: ArtistImage(
-                              artist: widget.artist,
-                              cacheWidth: (widget.width * MediaQuery.of(context).devicePixelRatio).toInt(),
-                            ),
-                          ),
-                        ),
+                        child: ScaleOnHover(child: image),
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-            Expanded(
-              child: Container(
-                width: widget.width,
-                alignment: Alignment.center,
-                child: Text(
-                  _title,
-                  style: Theme.of(context).textTheme.titleSmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
+            title,
           ],
         ),
       ),

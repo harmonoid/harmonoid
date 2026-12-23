@@ -214,7 +214,11 @@ class HarmonoidAppState extends State<HarmonoidApp> with WidgetsBindingObserver 
                     scrollBehavior: const DefaultScrollBehavior(),
                     builder: (BuildContext context, Widget? child) {
                       // ignore: deprecated_member_use
-                      return MaterialUiCompatibilityBridge(child: child!);
+                      return ScrollbarThumbDragProvider(
+                        child: MaterialUiCompatibilityBridge(
+                          child: child!,
+                        ),
+                      );
                     },
                     debugShowCheckedModeBanner: false,
                     theme: themeNotifier.theme,
@@ -250,63 +254,6 @@ class DefaultScrollBehavior extends MaterialScrollBehavior {
         return const ScrollbarThumbDragScrollPhysics(parent: BouncingScrollPhysics(decelerationRate: ScrollDecelerationRate.fast));
     }
   }
-
-  @override
-  Widget buildScrollbar(BuildContext context, Widget child, ScrollableDetails details) {
-    return ScrollbarThumbDragScope(child: super.buildScrollbar(context, child, details));
-  }
-}
-
-/// {@template scrollbar_thumb_drag_scope}
-///
-/// ScrollbarThumbDragScope
-/// -----------------------
-/// Tracks whether the thumb of the enclosed [Scrollbar] is being dragged.
-///
-/// {@endtemplate}
-class ScrollbarThumbDragScope extends StatefulWidget {
-  final Widget child;
-
-  /// {@macro scrollbar_thumb_drag_scope}
-  const ScrollbarThumbDragScope({super.key, required this.child});
-
-  /// Whether the thumb of any [ScrollbarThumbDragScope] enclosing [context] is being dragged.
-  static bool isDragging(BuildContext context) {
-    ScrollbarThumbDragScopeState? state = context.findAncestorStateOfType<ScrollbarThumbDragScopeState>();
-    while (state != null) {
-      if (state._dragging) return true;
-      state = state.context.findAncestorStateOfType<ScrollbarThumbDragScopeState>();
-    }
-    return false;
-  }
-
-  @override
-  State<ScrollbarThumbDragScope> createState() => ScrollbarThumbDragScopeState();
-}
-
-class ScrollbarThumbDragScopeState extends State<ScrollbarThumbDragScope> {
-  bool _onScrollNotification(ScrollNotification notification) {
-    if (notification.depth != 0) return false;
-    // Only the scrollbar thumb starts a drag without a pointer kind, touchpads & touchscreens always set it
-    if (notification is ScrollStartNotification) {
-      final dragDetails = notification.dragDetails;
-      _dragging = dragDetails != null && dragDetails.kind == null;
-    }
-    if (notification is ScrollEndNotification) {
-      _dragging = false;
-    }
-    return false;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return NotificationListener<ScrollNotification>(
-      onNotification: _onScrollNotification,
-      child: widget.child,
-    );
-  }
-
-  bool _dragging = false;
 }
 
 /// {@template scrollbar_thumb_drag_scroll_physics}
@@ -327,7 +274,7 @@ class ScrollbarThumbDragScrollPhysics extends ScrollPhysics {
 
   @override
   bool recommendDeferredLoading(double velocity, ScrollMetrics metrics, BuildContext context) {
-    if (ScrollbarThumbDragScope.isDragging(context)) return true;
+    if (context.getInheritedWidgetOfExactType<ScrollbarThumbDrag>()?.dragging == true) return true;
     return super.recommendDeferredLoading(velocity, metrics, context);
   }
 }
