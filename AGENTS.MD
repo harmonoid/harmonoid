@@ -445,6 +445,8 @@ Screens are split into smaller widgets to reduce complexity, limit rebuilds & en
 
 Child widgets are named `ModuleRole`, e.g. `LoginForm`, & live next to their screen. Promote one to `widgets.dart` once reused & free of module state. Wire `notifier.onXyz` straight into matching slots, keeping widgets dumb whenever possible.
 
+Widgets & their states keep private attributes & methods at the top, as Flutter does, unlike business logic classes.
+
 ```dart
 class FooScreen extends StatefulWidget {
   const FooScreen({super.key});
@@ -454,6 +456,8 @@ class FooScreen extends StatefulWidget {
 }
 
 class FooScreenState extends State<FooScreen> {
+  bool _expanded = false;
+
   Widget _buildDesktopLayout(BuildContext context) {
     ...
   }
