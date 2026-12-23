@@ -5,9 +5,9 @@ import 'package:provider/provider.dart';
 
 import 'package:harmonoid/core/configuration/configuration.dart';
 import 'package:harmonoid/core/media_player/media_player.dart';
+import 'package:harmonoid/features/media_library/artists/state/artist_image_notifier.dart';
 import 'package:harmonoid/features/settings/settings_section.dart';
 import 'package:harmonoid/localization/localization.dart';
-import 'package:harmonoid/utils/async_file_image.dart';
 import 'package:harmonoid/utils/rendering.dart';
 import 'package:harmonoid/utils/widgets.dart';
 
@@ -120,20 +120,22 @@ class _PlusSectionState extends State<PlusSection> {
                     title: Localization.instance.CROSSFADE_BETWEEN_TRACKS,
                     onTap: () => mediaPlayer.setCrossfadeDuration(crossfadeDuration == Duration.zero ? const Duration(seconds: 10) : Duration.zero),
                   ),
-                  ListItem(
-                    trailing: Switch(
-                      value: Configuration.instance.mediaLibraryArtistImages,
-                      onChanged: (value) async {
-                        await Configuration.instance.set(mediaLibraryArtistImages: value);
-                        AsyncFileImage.clear();
-                        setState(() {});
-                      },
-                    ),
-                    title: Localization.instance.DISPLAY_ARTIST_IMAGES,
-                    onTap: () async {
-                      await Configuration.instance.set(mediaLibraryArtistImages: !Configuration.instance.mediaLibraryArtistImages);
-                      AsyncFileImage.clear();
-                      setState(() {});
+                  Consumer<ArtistImageNotifier>(
+                    builder: (context, notifier, _) {
+                      return ListItem(
+                        trailing: Switch(
+                          value: Configuration.instance.mediaLibraryArtistImages,
+                          onChanged: (value) async {
+                            await Configuration.instance.set(mediaLibraryArtistImages: value);
+                            notifier.clear();
+                          },
+                        ),
+                        title: Localization.instance.DISPLAY_ARTIST_IMAGES,
+                        onTap: () async {
+                          await Configuration.instance.set(mediaLibraryArtistImages: !Configuration.instance.mediaLibraryArtistImages);
+                          notifier.clear();
+                        },
+                      );
                     },
                   ),
                   ListItem(

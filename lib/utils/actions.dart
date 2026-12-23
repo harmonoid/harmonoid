@@ -1,11 +1,13 @@
 import 'package:adaptive_layouts/adaptive_layouts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:identity/identity.dart';
+import 'package:provider/provider.dart';
 import 'package:synchronized/synchronized.dart';
 
 import 'package:harmonoid/core/configuration/configuration.dart';
 import 'package:harmonoid/core/media_player/media_player.dart';
 import 'package:harmonoid/extensions/go_router.dart';
+import 'package:harmonoid/features/media_library/artists/state/artist_image_notifier.dart';
 import 'package:harmonoid/localization/localization.dart';
 import 'package:harmonoid/features/now_playing/state/now_playing_color_palette_notifier.dart';
 import 'package:harmonoid/features/now_playing/state/now_playing_mobile_notifier.dart';
@@ -129,6 +131,16 @@ void mediaPlayerSetCrossfadeDurationPlayerReset() {
   }
 }
 
+void subscriptionNotifierOnSubscriptionActivate(SubscriptionState state) async {
+  debugPrint('actions.dart: subscriptionNotifierOnSubscriptionActivate: $state');
+  _lock.synchronized(() async {
+    if (!Configuration.instance.mediaLibraryArtistImages) {
+      await Configuration.instance.set(mediaLibraryArtistImages: true);
+      router.routerDelegate.navigatorKey.currentContext!.read<ArtistImageNotifier>().clear();
+    }
+  });
+}
+
 void subscriptionNotifierOnSubscriptionUpdate(SubscriptionState state) async {
   debugPrint('actions.dart: subscriptionNotifierOnSubscriptionUpdate: $state');
   await Future.delayed(const Duration(seconds: 5));
@@ -139,8 +151,8 @@ void subscriptionNotifierOnSubscriptionUpdate(SubscriptionState state) async {
       await MediaPlayer.instance.setCrossfadeDuration(Duration.zero);
     }
     if (Configuration.instance.mediaLibraryArtistImages) {
-      Configuration.instance.set(mediaLibraryArtistImages: false);
-      AsyncFileImage.clear();
+      await Configuration.instance.set(mediaLibraryArtistImages: false);
+      router.routerDelegate.navigatorKey.currentContext!.read<ArtistImageNotifier>().clear();
     }
   });
 }

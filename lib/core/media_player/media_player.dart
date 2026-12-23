@@ -510,9 +510,9 @@ final class MediaPlayer extends ChangeNotifier {
     super.dispose();
     return Future(() async {
       await _player.dispose();
-      _position.dispose();
       await _tagReader.dispose();
       await _mixinRegistry.dispose();
+      _position.dispose();
     });
   }
 

@@ -162,13 +162,13 @@ class HarmonoidAppState extends State<HarmonoidApp> with WidgetsBindingObserver 
               },
               showLogin: () => showLogin(context),
               onSubscriptionUpdate: subscriptionNotifierOnSubscriptionUpdate,
-              onSubscriptionError: (state) {
+              onSubscriptionActivate: subscriptionNotifierOnSubscriptionActivate,
+              onSubscriptionExpire: (state) {
                 showMessage(
                   context,
                   Localization.instance.SUBSCRIPTION_EXPIRED_TITLE,
                   Localization.instance.SUBSCRIPTION_EXPIRED_SUBTITLE,
                 );
-                subscriptionNotifierOnSubscriptionUpdate(state);
               },
               onLicenseTap: () => launchUrlString(kLicenseUrl),
               onPrivacyTap: () => launchUrlString(kPrivacyUrl),

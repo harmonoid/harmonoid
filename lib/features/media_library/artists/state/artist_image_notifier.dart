@@ -108,22 +108,21 @@ class ArtistImageNotifier extends ChangeNotifier {
     return cover;
   }
 
+  void clear() {
+    AsyncFileImage.clear();
+    notifyListeners();
+  }
+
   @override
   void notifyListeners() {
-    void fn() {
-      if (DateTime.now().difference(_notifyListenersTimestamp) > const Duration(seconds: 5)) {
-        _notifyListenersTimestamp = DateTime.now();
-        super.notifyListeners();
-      }
-    }
-
-    fn();
-    _debouncer.run(fn);
+    _notifyListenersTimestamp = DateTime.now();
+    super.notifyListeners();
   }
 
   @override
   void dispose() {
     _pool.close();
+    _debouncer.dispose();
     super.dispose();
   }
 
@@ -157,8 +156,7 @@ class ArtistImageNotifier extends ChangeNotifier {
         _remoteVersion = value;
         await _remoteDirectory.delete_();
         await _remoteVersionDirectory.create_();
-        AsyncFileImage.clear();
-        notifyListeners();
+        clear();
       }
     } catch (exception, stacktrace) {
       debugPrint(exception.toString());
@@ -224,7 +222,7 @@ class ArtistImageNotifier extends ChangeNotifier {
             if (await ArtistImageGet().call(query, partFile)) {
               if (await partFile.exists_()) {
                 await partFile.rename(remoteFile.path);
-                _reset(artist);
+                _reset(artist, debounce: !refresh);
               }
             } else {
               // Create an empty file to prevent repeated attempts.
@@ -243,9 +241,23 @@ class ArtistImageNotifier extends ChangeNotifier {
     }
   }
 
-  void _reset(Artist artist) {
+  void _reset(
+    Artist artist, {
+    bool debounce = false,
+  }) {
     AsyncFileImage.reset(artist.toImageKey());
-    notifyListeners();
+    if (debounce) {
+      void fn() {
+        if (DateTime.now().difference(_notifyListenersTimestamp) > const Duration(seconds: 5)) {
+          notifyListeners();
+        }
+      }
+
+      fn();
+      _debouncer.run(fn);
+    } else {
+      notifyListeners();
+    }
   }
 
   String _artistToQuery(Artist artist) => artist.artist.toLowerCase();
@@ -277,8 +289,8 @@ class ArtistImageNotifier extends ChangeNotifier {
   late final Future<void> _initialization;
   int _remoteVersion = kDefaultRemoteVersion;
   DateTime _notifyListenersTimestamp = DateTime.now();
-  final Debouncer _debouncer = Debouncer(timeout: const Duration(seconds: 5));
   final Map<String, Lock> _locks = {};
   final Pool _pool = Pool(10, timeout: const Duration(seconds: 30));
+  final Debouncer _debouncer = Debouncer(timeout: const Duration(seconds: 5));
   final Directory _directory = Directory(join(Configuration.instance.directory.path, 'ArtistImages'));
 }
