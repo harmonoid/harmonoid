@@ -4,17 +4,20 @@ import 'package:harmonoid/localization/localization.dart';
 
 /// Extensions for [String].
 extension StringExtensions on String {
+  /// Whether the string is blank.
+  bool get isBlank => trim().isEmpty;
+
+  /// Returns null if the string is blank.
+  String? nullIfBlank() {
+    return isBlank ? null : this;
+  }
+
   /// Ellipsis the string to [length].
   String ellipsis(int length) {
     if (this.length <= length) {
       return this;
     }
     return '${substring(0, max(0, length - 3))}...';
-  }
-
-  /// Returns null if the string is blank.
-  String? nullIfBlank() {
-    return trim().isEmpty ? null : this;
   }
 
   /// Returns the uppercase version of the string.

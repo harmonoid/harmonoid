@@ -27,8 +27,8 @@ import 'package:harmonoid/routing/utils/constants.dart';
 import 'package:harmonoid/state/theme/models/theme_accent_color.dart';
 import 'package:harmonoid/state/theme/theme_notifier.dart';
 import 'package:harmonoid/utils/android_storage_controller.dart';
-import 'package:harmonoid/utils/constants.dart';
 import 'package:harmonoid/utils/darwin_storage_controller.dart';
+import 'package:harmonoid/utils/platform_utils.dart';
 
 part 'configuration.g.dart';
 
@@ -98,8 +98,8 @@ class Configuration extends ConfigurationBase {
     }
 
     _desktopAutoUpdate = await read<bool, bool>(kKeyDesktopAutoUpdate, defaults);
+    _desktopAutoUpdateAttemptBuildNumber = await read<int, int>(kKeyDesktopAutoUpdateAttemptBuildNumber, defaults);
     _desktopAutoUpdateAttemptCount = await read<int, int>(kKeyDesktopAutoUpdateAttemptCount, defaults);
-    _desktopAutoUpdateAttemptVersion = await read<String, String>(kKeyDesktopAutoUpdateAttemptVersion, defaults);
     _desktopMediaLibraryFoldersScreenColumnWidths = await read<dynamic, List<double>>(kKeyDesktopMediaLibraryFoldersScreenColumnWidths, defaults, (value) => List<double>.from(value));
     _desktopMediaLibraryTracksScreenColumnWidths = await read<dynamic, List<double>>(kKeyDesktopMediaLibraryTracksScreenColumnWidths, defaults, (value) => List<double>.from(value));
     _desktopNowPlayingBarColorPalette = await read<bool, bool>(kKeyDesktopNowPlayingBarColorPalette, defaults);
@@ -168,7 +168,7 @@ class Configuration extends ConfigurationBase {
     _themeMode = await read<int, ThemeMode>(kKeyThemeMode, defaults, (value) => ThemeMode.values[value]);
     _themeSystemColorScheme = await read<bool, bool>(kKeyThemeSystemColorScheme, defaults);
     _updateSkippedVersion = await read<String, String>(kKeyUpdateSkippedVersion, defaults);
-    _updateWelcomeVersion = await read<String, String>(kKeyUpdateWelcomeVersion, defaults);
+    _updateWelcomedVersion = await read<String, String>(kKeyUpdateWelcomedVersion, defaults);
     _windowsTaskbarProgress = await read<bool, bool>(kKeyWindowsTaskbarProgress, defaults);
   }
 

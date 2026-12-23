@@ -9,6 +9,7 @@ import 'package:harmonoid/mappers/color.dart';
 import 'package:harmonoid/state/in_app_review_notifier.dart';
 import 'package:harmonoid/state/theme/theme_notifier.dart';
 import 'package:harmonoid/utils/constants.dart';
+import 'package:harmonoid/utils/platform_utils.dart';
 import 'package:harmonoid/utils/rendering.dart';
 import 'package:harmonoid/utils/widgets.dart';
 
@@ -174,7 +175,7 @@ class _AboutScreenState extends State<AboutScreen> {
                           ),
                         ),
                         Text(
-                          kVersion,
+                          PlatformUtils.instance.version,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -236,7 +237,7 @@ class _AboutScreenState extends State<AboutScreen> {
                           style: Theme.of(context).textTheme.headlineSmall,
                         ),
                         Text(
-                          kVersion,
+                          PlatformUtils.instance.version,
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ],

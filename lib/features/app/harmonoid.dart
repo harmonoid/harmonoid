@@ -149,13 +149,9 @@ class HarmonoidAppState extends State<HarmonoidApp> with WidgetsBindingObserver 
         ChangeNotifierProvider(
           lazy: false,
           create: (ctx) => SubscriptionNotifierFactory.create(
-            version: kVersion,
+            version: PlatformUtils.instance.version,
             userNotifier: ctx.read(),
             functions: SubscriptionFunctions(
-              updateAvailable: () {
-                final updateNotifier = context.read<UpdateNotifier>();
-                return updateNotifier.manualUpdateRelease != null || updateNotifier.desktopAutoUpdater?.availableVersion.value != null;
-              },
               getSubscriptionConfig: () async {
                 final remoteConfigProvider = RemoteConfigProvider();
                 final response = await remoteConfigProvider.get(RemoteConfigKey.subscriptionPurchaseConfig);
@@ -164,7 +160,6 @@ class HarmonoidAppState extends State<HarmonoidApp> with WidgetsBindingObserver 
                 }
                 return null;
               },
-              showUpdate: () => context.read<UpdateNotifier>().manualDownload(),
               showLogin: () => showLogin(context),
               onSubscriptionUpdate: subscriptionNotifierOnSubscriptionUpdate,
               onSubscriptionError: (state) {

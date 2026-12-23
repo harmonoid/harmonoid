@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
+import 'package:harmonoid/extensions/string.dart';
 import 'package:harmonoid/utils/window_lifecycle.dart';
 
 /// {@template platform_utils}
@@ -13,6 +16,8 @@ import 'package:harmonoid/utils/window_lifecycle.dart';
 ///
 /// {@endtemplate}
 class PlatformUtils {
+  static const String kDefaultVersion = '0.0.1';
+
   static const String kMethodChannelName = 'com.alexmercerind.harmonoid/utils';
 
   static const String kMoveTaskToBackMethodName = 'moveTaskToBack';
@@ -32,9 +37,10 @@ class PlatformUtils {
   PlatformUtils._();
 
   /// Initializes the [instance].
-  static void ensureInitialized() {
+  static Future<void> ensureInitialized() async {
     if (initialized) return;
     initialized = true;
+    await instance._fetchPackageInfo();
     if (Platform.isAndroid || Platform.isIOS) {
       instance._channel.setMethodCallHandler((call) async {
         switch (call.method) {
@@ -47,6 +53,12 @@ class PlatformUtils {
       });
     }
   }
+
+  /// Version of the application.
+  String version = 'v$kDefaultVersion';
+
+  /// Build number of the application.
+  int? buildNumber;
 
   Future<void> moveTaskToBack() async {
     if (!Platform.isAndroid) return;
@@ -66,6 +78,17 @@ class PlatformUtils {
     final value = await _channel.invokeMethod<int>(kGetSystemAccentColorMethodName);
     if (value == null) return null;
     return Color(value);
+  }
+
+  Future<void> _fetchPackageInfo() async {
+    try {
+      final packageInfo = await PackageInfo.fromPlatform();
+      if (!packageInfo.version.isBlank) version = 'v${packageInfo.version}';
+      if (!packageInfo.buildNumber.isBlank) buildNumber = int.tryParse(packageInfo.buildNumber);
+    } catch (exception, stacktrace) {
+      debugPrint(exception.toString());
+      debugPrint(stacktrace.toString());
+    }
   }
 
   final MethodChannel _channel = const MethodChannel(kMethodChannelName);

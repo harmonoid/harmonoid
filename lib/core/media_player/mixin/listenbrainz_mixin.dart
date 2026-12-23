@@ -8,7 +8,7 @@ import 'package:harmonoid/core/media_player/mixin/media_player_mixin.dart';
 import 'package:harmonoid/mappers/playable.dart';
 import 'package:harmonoid/core/media_player/models/media_player_state.dart';
 import 'package:harmonoid/core/media_player/models/playable.dart';
-import 'package:harmonoid/utils/constants.dart';
+import 'package:harmonoid/utils/platform_utils.dart';
 
 /// {@template listenbrainz_mixin}
 ///
@@ -18,8 +18,6 @@ import 'package:harmonoid/utils/constants.dart';
 ///
 /// {@endtemplate}
 final class ListenBrainzMixin implements MediaPlayerMixin {
-  static const String kUserAgent = 'Harmonoid/$kVersion (https://harmonoid.com)';
-
   static bool get supported => true;
 
   ListenBrainzMixin(this._player);
@@ -124,7 +122,7 @@ final class ListenBrainzMixin implements MediaPlayerMixin {
 
   final MediaPlayer _player;
 
-  final ListenBrainz _instance = ListenBrainz(kDebugMode, kUserAgent);
+  final ListenBrainz _instance = ListenBrainz(kDebugMode, 'Harmonoid/${PlatformUtils.instance.version} (https://harmonoid.com)');
   final Lock _lock = Lock();
 
   Playable? _flagPlayable;

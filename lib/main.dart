@@ -98,14 +98,14 @@ Future<void> main(List<String> args) async {
       WindowLifecycle.ensureInitialized();
       runApp(const SplashApp());
     }
-    PlatformUtils.ensureInitialized();
+    await PlatformUtils.ensureInitialized();
     await Configuration.ensureInitialized();
     await IdentityNotifier.ensureInitialized(
       getItem: (key) => Configuration.instance.db.getString(key),
       setItem: (key, value) => Configuration.instance.db.setValue(key, kTypeString, stringValue: value),
       removeItem: (key) => Configuration.instance.db.remove(key),
       identifier: Configuration.instance.identifier,
-      version: kVersion,
+      version: PlatformUtils.instance.version,
     );
     await SubscriptionNotifier.ensureInitialized();
     await TrialNotifier.ensureInitialized();

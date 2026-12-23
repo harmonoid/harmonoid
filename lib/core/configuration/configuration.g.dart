@@ -13,8 +13,8 @@ class ConfigurationBase {
   ConfigurationBase({required this.directory, required this.db});
 
   bool get desktopAutoUpdate => _desktopAutoUpdate!;
+  int get desktopAutoUpdateAttemptBuildNumber => _desktopAutoUpdateAttemptBuildNumber!;
   int get desktopAutoUpdateAttemptCount => _desktopAutoUpdateAttemptCount!;
-  String get desktopAutoUpdateAttemptVersion => _desktopAutoUpdateAttemptVersion!;
   List<double> get desktopMediaLibraryFoldersScreenColumnWidths => _desktopMediaLibraryFoldersScreenColumnWidths!;
   List<double> get desktopMediaLibraryTracksScreenColumnWidths => _desktopMediaLibraryTracksScreenColumnWidths!;
   bool get desktopNowPlayingBarColorPalette => _desktopNowPlayingBarColorPalette!;
@@ -83,13 +83,13 @@ class ConfigurationBase {
   ThemeMode get themeMode => _themeMode!;
   bool get themeSystemColorScheme => _themeSystemColorScheme!;
   String get updateSkippedVersion => _updateSkippedVersion!;
-  String get updateWelcomeVersion => _updateWelcomeVersion!;
+  String get updateWelcomedVersion => _updateWelcomedVersion!;
   bool get windowsTaskbarProgress => _windowsTaskbarProgress!;
 
   Future<void> set({
     bool? desktopAutoUpdate,
+    int? desktopAutoUpdateAttemptBuildNumber,
     int? desktopAutoUpdateAttemptCount,
-    String? desktopAutoUpdateAttemptVersion,
     List<double>? desktopMediaLibraryFoldersScreenColumnWidths,
     List<double>? desktopMediaLibraryTracksScreenColumnWidths,
     bool? desktopNowPlayingBarColorPalette,
@@ -158,20 +158,20 @@ class ConfigurationBase {
     ThemeMode? themeMode,
     bool? themeSystemColorScheme,
     String? updateSkippedVersion,
-    String? updateWelcomeVersion,
+    String? updateWelcomedVersion,
     bool? windowsTaskbarProgress,
   }) async {
     if (desktopAutoUpdate != null) {
       _desktopAutoUpdate = desktopAutoUpdate;
       await db.setValue(kKeyDesktopAutoUpdate, kTypeBoolean, booleanValue: desktopAutoUpdate);
     }
+    if (desktopAutoUpdateAttemptBuildNumber != null) {
+      _desktopAutoUpdateAttemptBuildNumber = desktopAutoUpdateAttemptBuildNumber;
+      await db.setValue(kKeyDesktopAutoUpdateAttemptBuildNumber, kTypeInteger, integerValue: desktopAutoUpdateAttemptBuildNumber);
+    }
     if (desktopAutoUpdateAttemptCount != null) {
       _desktopAutoUpdateAttemptCount = desktopAutoUpdateAttemptCount;
       await db.setValue(kKeyDesktopAutoUpdateAttemptCount, kTypeInteger, integerValue: desktopAutoUpdateAttemptCount);
-    }
-    if (desktopAutoUpdateAttemptVersion != null) {
-      _desktopAutoUpdateAttemptVersion = desktopAutoUpdateAttemptVersion;
-      await db.setValue(kKeyDesktopAutoUpdateAttemptVersion, kTypeString, stringValue: desktopAutoUpdateAttemptVersion);
     }
     if (desktopMediaLibraryFoldersScreenColumnWidths != null) {
       _desktopMediaLibraryFoldersScreenColumnWidths = desktopMediaLibraryFoldersScreenColumnWidths;
@@ -445,9 +445,9 @@ class ConfigurationBase {
       _updateSkippedVersion = updateSkippedVersion;
       await db.setValue(kKeyUpdateSkippedVersion, kTypeString, stringValue: updateSkippedVersion);
     }
-    if (updateWelcomeVersion != null) {
-      _updateWelcomeVersion = updateWelcomeVersion;
-      await db.setValue(kKeyUpdateWelcomeVersion, kTypeString, stringValue: updateWelcomeVersion);
+    if (updateWelcomedVersion != null) {
+      _updateWelcomedVersion = updateWelcomedVersion;
+      await db.setValue(kKeyUpdateWelcomedVersion, kTypeString, stringValue: updateWelcomedVersion);
     }
     if (windowsTaskbarProgress != null) {
       _windowsTaskbarProgress = windowsTaskbarProgress;
@@ -458,8 +458,8 @@ class ConfigurationBase {
   Future<Map<String, dynamic>> getDefaults() async {
     return {
       /* Boolean */ kKeyDesktopAutoUpdate: true,
+      /* Integer */ kKeyDesktopAutoUpdateAttemptBuildNumber: 0,
       /* Integer */ kKeyDesktopAutoUpdateAttemptCount: 0,
-      /* String  */ kKeyDesktopAutoUpdateAttemptVersion: '',
       /* Json    */ kKeyDesktopMediaLibraryFoldersScreenColumnWidths: <double>[],
       /* Json    */ kKeyDesktopMediaLibraryTracksScreenColumnWidths: <double>[],
       /* Boolean */ kKeyDesktopNowPlayingBarColorPalette: true,
@@ -527,15 +527,15 @@ class ConfigurationBase {
       /* Integer */ kKeyThemeMaterialStandard: isDesktop ? 2 : 3,
       /* Integer */ kKeyThemeMode: isDesktop ? ThemeMode.light.index: ThemeMode.system.index,
       /* Boolean */ kKeyThemeSystemColorScheme: isMobile,
-      /* String  */ kKeyUpdateSkippedVersion: kVersion,
-      /* String  */ kKeyUpdateWelcomeVersion: '',
+      /* String  */ kKeyUpdateSkippedVersion: PlatformUtils.instance.version,
+      /* String  */ kKeyUpdateWelcomedVersion: '',
       /* Boolean */ kKeyWindowsTaskbarProgress: false,
     };
   }
 
   bool? _desktopAutoUpdate;
+  int? _desktopAutoUpdateAttemptBuildNumber;
   int? _desktopAutoUpdateAttemptCount;
-  String? _desktopAutoUpdateAttemptVersion;
   List<double>? _desktopMediaLibraryFoldersScreenColumnWidths;
   List<double>? _desktopMediaLibraryTracksScreenColumnWidths;
   bool? _desktopNowPlayingBarColorPalette;
@@ -604,15 +604,15 @@ class ConfigurationBase {
   ThemeMode? _themeMode;
   bool? _themeSystemColorScheme;
   String? _updateSkippedVersion;
-  String? _updateWelcomeVersion;
+  String? _updateWelcomedVersion;
   bool? _windowsTaskbarProgress;
 }
 
 // ----- Keys -----
 
 const kKeyDesktopAutoUpdate = 'DESKTOP_AUTO_UPDATE';
+const kKeyDesktopAutoUpdateAttemptBuildNumber = 'DESKTOP_AUTO_UPDATE_ATTEMPT_BUILD_NUMBER';
 const kKeyDesktopAutoUpdateAttemptCount = 'DESKTOP_AUTO_UPDATE_ATTEMPT_COUNT';
-const kKeyDesktopAutoUpdateAttemptVersion = 'DESKTOP_AUTO_UPDATE_ATTEMPT_VERSION';
 const kKeyDesktopMediaLibraryFoldersScreenColumnWidths = 'DESKTOP_MEDIA_LIBRARY_FOLDERS_SCREEN_COLUMN_WIDTHS';
 const kKeyDesktopMediaLibraryTracksScreenColumnWidths = 'DESKTOP_MEDIA_LIBRARY_TRACKS_SCREEN_COLUMN_WIDTHS';
 const kKeyDesktopNowPlayingBarColorPalette = 'DESKTOP_NOW_PLAYING_BAR_COLOR_PALETTE';
@@ -681,5 +681,5 @@ const kKeyThemeMaterialStandard = 'THEME_MATERIAL_STANDARD';
 const kKeyThemeMode = 'THEME_MODE';
 const kKeyThemeSystemColorScheme = 'THEME_SYSTEM_COLOR_SCHEME';
 const kKeyUpdateSkippedVersion = 'UPDATE_SKIPPED_VERSION';
-const kKeyUpdateWelcomeVersion = 'UPDATE_WELCOME_VERSION';
+const kKeyUpdateWelcomedVersion = 'UPDATE_WELCOMED_VERSION';
 const kKeyWindowsTaskbarProgress = 'WINDOWS_TASKBAR_PROGRESS';
