@@ -142,29 +142,29 @@ jobs:
           codesign --verify --deep --strict --verbose=2 harmonoid-macos-universal.dmg
           xcrun stapler validate harmonoid-macos-universal.dmg
           spctl --assess --type open --context context:primary-signature --verbose=4 harmonoid-macos-universal.dmg
-      - name: Upload Release
-        uses: softprops/action-gh-release@v1
-        env:
-          GITHUB_REPOSITORY: ${{ secrets.REPOSITORY_2 }}
-        with:
-          repository: ${{ secrets.REPOSITORY_2 }}
-          draft: true
-          prerelease: false
-          tag_name: "vnext"
-          files: harmonoid-macos-universal.dmg
-          token: ${{ secrets.ACCESS_TOKEN_2 }}
-      - name: Upload Release (Snapshot)
-        uses: softprops/action-gh-release@v1
-        env:
-          GITHUB_REPOSITORY: harmonoid/snapshots
-        with:
-          repository: harmonoid/snapshots
-          draft: false
-          prerelease: true
-          body: ${{ github.sha }}
-          tag_name: snapshot
-          files: harmonoid-macos-universal.dmg
-          token: ${{ secrets.ACCESS_TOKEN }}
+      # - name: Upload Release
+      #   uses: softprops/action-gh-release@v1
+      #   env:
+      #     GITHUB_REPOSITORY: ${{ secrets.REPOSITORY_2 }}
+      #   with:
+      #     repository: ${{ secrets.REPOSITORY_2 }}
+      #     draft: true
+      #     prerelease: false
+      #     tag_name: "vnext"
+      #     files: harmonoid-macos-universal.dmg
+      #     token: ${{ secrets.ACCESS_TOKEN_2 }}
+      # - name: Upload Release (Snapshot)
+      #   uses: softprops/action-gh-release@v1
+      #   env:
+      #     GITHUB_REPOSITORY: harmonoid/snapshots
+      #   with:
+      #     repository: harmonoid/snapshots
+      #     draft: false
+      #     prerelease: true
+      #     body: ${{ github.sha }}
+      #     tag_name: snapshot
+      #     files: harmonoid-macos-universal.dmg
+      #     token: ${{ secrets.ACCESS_TOKEN }}
       - name: Bundle Update
         run: ditto -c -k --keepParent build/macos/Build/Products/Release/Harmonoid.app harmonoid-macos-universal.zip
       - name: Upload Update
@@ -268,33 +268,33 @@ jobs:
           }
           if (-not $signtool) { Write-Error "signtool.exe not found under Windows Kits"; exit 1 }
           & $signtool sign /tr http://timestamp.digicert.com /td sha256 /fd sha256 /f "${{ steps.create_pfx.outputs.filePath }}" /p ${{ secrets.PASSWORD }} "Output/harmonoid-windows-x64-setup.exe"
-      - name: Upload Release
-        uses: softprops/action-gh-release@v1
-        env:
-          GITHUB_REPOSITORY: ${{ secrets.REPOSITORY_2 }}
-        with:
-          repository: ${{ secrets.REPOSITORY_2 }}
-          draft: true
-          prerelease: false
-          tag_name: "vnext"
-          files: |
-            Output/harmonoid-windows-x64-setup.exe
-            harmonoid-windows-x64-exe.zip
-          token: ${{ secrets.ACCESS_TOKEN_2 }}
-      - name: Upload Release (Snapshot)
-        uses: softprops/action-gh-release@v1
-        env:
-          GITHUB_REPOSITORY: harmonoid/snapshots
-        with:
-          repository: harmonoid/snapshots
-          draft: false
-          prerelease: true
-          body: ${{ github.sha }}
-          tag_name: snapshot
-          files: |
-            Output/harmonoid-windows-x64-setup.exe
-            harmonoid-windows-x64-exe.zip
-          token: ${{ secrets.ACCESS_TOKEN }}
+      # - name: Upload Release
+      #   uses: softprops/action-gh-release@v1
+      #   env:
+      #     GITHUB_REPOSITORY: ${{ secrets.REPOSITORY_2 }}
+      #   with:
+      #     repository: ${{ secrets.REPOSITORY_2 }}
+      #     draft: true
+      #     prerelease: false
+      #     tag_name: "vnext"
+      #     files: |
+      #       Output/harmonoid-windows-x64-setup.exe
+      #       harmonoid-windows-x64-exe.zip
+      #     token: ${{ secrets.ACCESS_TOKEN_2 }}
+      # - name: Upload Release (Snapshot)
+      #   uses: softprops/action-gh-release@v1
+      #   env:
+      #     GITHUB_REPOSITORY: harmonoid/snapshots
+      #   with:
+      #     repository: harmonoid/snapshots
+      #     draft: false
+      #     prerelease: true
+      #     body: ${{ github.sha }}
+      #     tag_name: snapshot
+      #     files: |
+      #       Output/harmonoid-windows-x64-setup.exe
+      #       harmonoid-windows-x64-exe.zip
+      #     token: ${{ secrets.ACCESS_TOKEN }}
       - name: Bundle Update
         run: tar.exe -a -c -f harmonoid-windows-x64.zip -C build/windows/x64/runner/Release/app .
       - name: Upload Update
@@ -399,33 +399,33 @@ jobs:
           }
           if (-not $signtool) { Write-Error "signtool.exe not found under Windows Kits"; exit 1 }
           & $signtool sign /tr http://timestamp.digicert.com /td sha256 /fd sha256 /f "${{ steps.create_pfx.outputs.filePath }}" /p ${{ secrets.PASSWORD }} "Output/harmonoid-windows-arm64-setup.exe"
-      - name: Upload Release
-        uses: softprops/action-gh-release@v1
-        env:
-          GITHUB_REPOSITORY: ${{ secrets.REPOSITORY_2 }}
-        with:
-          repository: ${{ secrets.REPOSITORY_2 }}
-          draft: true
-          prerelease: false
-          tag_name: "vnext"
-          files: |
-            Output/harmonoid-windows-arm64-setup.exe
-            harmonoid-windows-arm64-exe.zip
-          token: ${{ secrets.ACCESS_TOKEN_2 }}
-      - name: Upload Release (Snapshot)
-        uses: softprops/action-gh-release@v1
-        env:
-          GITHUB_REPOSITORY: harmonoid/snapshots
-        with:
-          repository: harmonoid/snapshots
-          draft: false
-          prerelease: true
-          body: ${{ github.sha }}
-          tag_name: snapshot
-          files: |
-            Output/harmonoid-windows-arm64-setup.exe
-            harmonoid-windows-arm64-exe.zip
-          token: ${{ secrets.ACCESS_TOKEN }}
+      # - name: Upload Release
+      #   uses: softprops/action-gh-release@v1
+      #   env:
+      #     GITHUB_REPOSITORY: ${{ secrets.REPOSITORY_2 }}
+      #   with:
+      #     repository: ${{ secrets.REPOSITORY_2 }}
+      #     draft: true
+      #     prerelease: false
+      #     tag_name: "vnext"
+      #     files: |
+      #       Output/harmonoid-windows-arm64-setup.exe
+      #       harmonoid-windows-arm64-exe.zip
+      #     token: ${{ secrets.ACCESS_TOKEN_2 }}
+      # - name: Upload Release (Snapshot)
+      #   uses: softprops/action-gh-release@v1
+      #   env:
+      #     GITHUB_REPOSITORY: harmonoid/snapshots
+      #   with:
+      #     repository: harmonoid/snapshots
+      #     draft: false
+      #     prerelease: true
+      #     body: ${{ github.sha }}
+      #     tag_name: snapshot
+      #     files: |
+      #       Output/harmonoid-windows-arm64-setup.exe
+      #       harmonoid-windows-arm64-exe.zip
+      #     token: ${{ secrets.ACCESS_TOKEN }}
       - name: Bundle Update
         run: tar.exe -a -c -f harmonoid-windows-arm64.zip -C build/windows/arm64/runner/Release/app .
       - name: Upload Update
@@ -512,29 +512,29 @@ jobs:
           cp -r linux/debian/usr AppDir/
           ln -sr AppDir/usr/bin/harmonoid AppDir/harmonoid
           tar czf harmonoid-linux-x86_64.tar.gz -C AppDir/ .
-      - name: Upload Release
-        uses: softprops/action-gh-release@v1
-        env:
-          GITHUB_REPOSITORY: ${{ secrets.REPOSITORY_2 }}
-        with:
-          repository: ${{ secrets.REPOSITORY_2 }}
-          draft: true
-          prerelease: false
-          tag_name: "vnext"
-          files: harmonoid-linux-*
-          token: ${{ secrets.ACCESS_TOKEN_2 }}
-      - name: Upload Release (Snapshot)
-        uses: softprops/action-gh-release@v1
-        env:
-          GITHUB_REPOSITORY: harmonoid/snapshots
-        with:
-          repository: harmonoid/snapshots
-          draft: false
-          prerelease: true
-          body: ${{ github.sha }}
-          tag_name: snapshot
-          files: harmonoid-linux-*
-          token: ${{ secrets.ACCESS_TOKEN }}
+      # - name: Upload Release
+      #   uses: softprops/action-gh-release@v1
+      #   env:
+      #     GITHUB_REPOSITORY: ${{ secrets.REPOSITORY_2 }}
+      #   with:
+      #     repository: ${{ secrets.REPOSITORY_2 }}
+      #     draft: true
+      #     prerelease: false
+      #     tag_name: "vnext"
+      #     files: harmonoid-linux-*
+      #     token: ${{ secrets.ACCESS_TOKEN_2 }}
+      # - name: Upload Release (Snapshot)
+      #   uses: softprops/action-gh-release@v1
+      #   env:
+      #     GITHUB_REPOSITORY: harmonoid/snapshots
+      #   with:
+      #     repository: harmonoid/snapshots
+      #     draft: false
+      #     prerelease: true
+      #     body: ${{ github.sha }}
+      #     tag_name: snapshot
+      #     files: harmonoid-linux-*
+      #     token: ${{ secrets.ACCESS_TOKEN }}
       - name: Bundle Update
         run: tar czf harmonoid-linux-x64.tar.gz -C build/linux/x64/release/bundle/app .
       - name: Upload Update
@@ -621,29 +621,29 @@ jobs:
           cp -r linux/debian/usr AppDir/
           ln -sr AppDir/usr/bin/harmonoid AppDir/harmonoid
           tar czf harmonoid-linux-aarch64.tar.gz -C AppDir/ .
-      - name: Upload Release
-        uses: softprops/action-gh-release@v1
-        env:
-          GITHUB_REPOSITORY: ${{ secrets.REPOSITORY_2 }}
-        with:
-          repository: ${{ secrets.REPOSITORY_2 }}
-          draft: true
-          prerelease: false
-          tag_name: "vnext"
-          files: harmonoid-linux-aarch64*
-          token: ${{ secrets.ACCESS_TOKEN_2 }}
-      - name: Upload Release (Snapshot)
-        uses: softprops/action-gh-release@v1
-        env:
-          GITHUB_REPOSITORY: harmonoid/snapshots
-        with:
-          repository: harmonoid/snapshots
-          draft: false
-          prerelease: true
-          body: ${{ github.sha }}
-          tag_name: snapshot
-          files: harmonoid-linux-aarch64*
-          token: ${{ secrets.ACCESS_TOKEN }}
+      # - name: Upload Release
+      #   uses: softprops/action-gh-release@v1
+      #   env:
+      #     GITHUB_REPOSITORY: ${{ secrets.REPOSITORY_2 }}
+      #   with:
+      #     repository: ${{ secrets.REPOSITORY_2 }}
+      #     draft: true
+      #     prerelease: false
+      #     tag_name: "vnext"
+      #     files: harmonoid-linux-aarch64*
+      #     token: ${{ secrets.ACCESS_TOKEN_2 }}
+      # - name: Upload Release (Snapshot)
+      #   uses: softprops/action-gh-release@v1
+      #   env:
+      #     GITHUB_REPOSITORY: harmonoid/snapshots
+      #   with:
+      #     repository: harmonoid/snapshots
+      #     draft: false
+      #     prerelease: true
+      #     body: ${{ github.sha }}
+      #     tag_name: snapshot
+      #     files: harmonoid-linux-aarch64*
+      #     token: ${{ secrets.ACCESS_TOKEN }}
       - name: Bundle Update
         run: tar czf harmonoid-linux-arm64.tar.gz -C build/linux/arm64/release/bundle/app .
       - name: Upload Update
@@ -729,18 +729,18 @@ jobs:
           cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk harmonoid-android-armeabi-v7a-release.apk
           cp build/app/outputs/flutter-apk/app-x86_64-release.apk harmonoid-android-x86_64-release.apk
           cp build/app/outputs/bundle/release/app-release.aab harmonoid-android-release.aab
-      - name: Upload Release
-        uses: softprops/action-gh-release@v1
-        env:
-          GITHUB_REPOSITORY: ${{ secrets.REPOSITORY_2 }}
-        with:
-          repository: ${{ secrets.REPOSITORY_2 }}
-          draft: true
-          prerelease: false
-          tag_name: "vnext"
-          files: |
-            harmonoid-android-arm64-v8a-release.apk
-            harmonoid-android-armeabi-v7a-release.apk
-            harmonoid-android-x86_64-release.apk
-            harmonoid-android-release.aab
-          token: ${{ secrets.ACCESS_TOKEN_2 }}
+      # - name: Upload Release
+      #   uses: softprops/action-gh-release@v1
+      #   env:
+      #     GITHUB_REPOSITORY: ${{ secrets.REPOSITORY_2 }}
+      #   with:
+      #     repository: ${{ secrets.REPOSITORY_2 }}
+      #     draft: true
+      #     prerelease: false
+      #     tag_name: "vnext"
+      #     files: |
+      #       harmonoid-android-arm64-v8a-release.apk
+      #       harmonoid-android-armeabi-v7a-release.apk
+      #       harmonoid-android-x86_64-release.apk
+      #       harmonoid-android-release.aab
+      #     token: ${{ secrets.ACCESS_TOKEN_2 }}

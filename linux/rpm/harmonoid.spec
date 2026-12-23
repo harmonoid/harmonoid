@@ -1,5 +1,5 @@
 Name:       harmonoid
-Version:    0.3.43
+Version:    0.3.44
 Release:    1
 Summary:    Beautiful music player for desktop & mobile
 License:    EULA

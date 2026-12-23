@@ -1,7 +1,7 @@
 name: harmonoid
 description: Beautiful music player for desktop & mobile
 publish_to: "none"
-version: 0.3.43+9054
+version: 0.3.44+9055
 
 environment:
   sdk: ">=3.15.0-0 <4.0.0"
