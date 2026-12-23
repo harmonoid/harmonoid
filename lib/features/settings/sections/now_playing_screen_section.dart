@@ -35,7 +35,7 @@ class _NowPlayingScreenSectionState extends State<NowPlayingScreenSection> {
             child: TextButton(
               onPressed: () async {
                 final directory = NowPlayingVisualsNotifier.instance.directory;
-                if (await directory.exists_()) {
+                if (!await directory.exists_()) {
                   await directory.create_();
                 }
                 directory.explore_();
