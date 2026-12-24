@@ -161,8 +161,8 @@ class HarmonoidAppState extends State<HarmonoidApp> with WidgetsBindingObserver 
                 return null;
               },
               showLogin: () => showLogin(context),
-              onSubscriptionUpdate: subscriptionNotifierOnSubscriptionUpdate,
-              onSubscriptionActivate: subscriptionNotifierOnSubscriptionActivate,
+              onSubscriptionUpdate: (state) => subscriptionNotifierOnSubscriptionUpdate(context, state),
+              onSubscriptionActivate: (state) => subscriptionNotifierOnSubscriptionActivate(context, state),
               onSubscriptionExpire: (state) {
                 showMessage(
                   context,
@@ -176,10 +176,7 @@ class HarmonoidAppState extends State<HarmonoidApp> with WidgetsBindingObserver 
             ),
           ),
         ),
-        ChangeNotifierProvider(
-          lazy: false,
-          create: (_) => ArtistImageNotifier(),
-        ),
+        ChangeNotifierProvider(create: (_) => ArtistImageNotifier()),
         ChangeNotifierProvider(create: (_) => FileExplorerNotifier()),
         ChangeNotifierProvider(create: (_) => TracksNotifier()),
       ],

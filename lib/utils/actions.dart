@@ -75,15 +75,6 @@ void mediaPlayerOpenOnOpen() async {
   }
 }
 
-void mediaPlayerOnError(String error) {
-  debugPrint('actions.dart: mediaPlayerOnError: $error');
-  showMessage(
-    router.routerDelegate.navigatorKey.currentContext!,
-    Localization.instance.ERROR,
-    error,
-  );
-}
-
 void mediaPlayerUpdateCurrentOnUpdateCurrent(String uri) {
   debugPrint('actions.dart: mediaPlayerUpdateCurrentOnUpdateCurrent: $uri');
   if (AsyncFileImage.isFallback(uri)) {
@@ -131,17 +122,17 @@ void mediaPlayerSetCrossfadeDurationPlayerReset() {
   }
 }
 
-void subscriptionNotifierOnSubscriptionActivate(SubscriptionState state) async {
+void subscriptionNotifierOnSubscriptionActivate(BuildContext context, SubscriptionState state) async {
   debugPrint('actions.dart: subscriptionNotifierOnSubscriptionActivate: $state');
   _lock.synchronized(() async {
     if (!Configuration.instance.mediaLibraryArtistImages) {
       await Configuration.instance.set(mediaLibraryArtistImages: true);
-      router.routerDelegate.navigatorKey.currentContext!.read<ArtistImageNotifier>().clear();
+      context.read<ArtistImageNotifier>().clear();
     }
   });
 }
 
-void subscriptionNotifierOnSubscriptionUpdate(SubscriptionState state) async {
+void subscriptionNotifierOnSubscriptionUpdate(BuildContext context, SubscriptionState state) async {
   debugPrint('actions.dart: subscriptionNotifierOnSubscriptionUpdate: $state');
   await Future.delayed(const Duration(seconds: 5));
   _lock.synchronized(() async {
@@ -152,7 +143,7 @@ void subscriptionNotifierOnSubscriptionUpdate(SubscriptionState state) async {
     }
     if (Configuration.instance.mediaLibraryArtistImages) {
       await Configuration.instance.set(mediaLibraryArtistImages: false);
-      router.routerDelegate.navigatorKey.currentContext!.read<ArtistImageNotifier>().clear();
+      context.read<ArtistImageNotifier>().clear();
     }
   });
 }
