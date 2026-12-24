@@ -17,7 +17,7 @@ import 'package:harmonoid/utils/rendering.dart';
 
 class TracksTable extends StatefulWidget {
   final List<Track> tracks;
-  final WidgetBuilder? headerBuilder;
+  final WidgetBuilder? topBuilder;
   final ScrollPhysics? physics;
   final DesktopOnColumnResize? desktopOnColumnResize;
   final bool mobileSliverList;
@@ -25,7 +25,7 @@ class TracksTable extends StatefulWidget {
   const TracksTable({
     super.key,
     required this.tracks,
-    this.headerBuilder,
+    this.topBuilder,
     this.physics,
     this.desktopOnColumnResize,
     this.mobileSliverList = false,
@@ -67,7 +67,7 @@ class _TracksTableState extends State<TracksTable> {
 
     return ListItemTable(
       verticalScrollKey: const PageStorageKey(TrackViewType.list),
-      headerBuilder: widget.headerBuilder,
+      topBuilder: widget.topBuilder,
       footerBuilder: _buildFooter,
       columns: columns,
       itemCount: widget.tracks.length,
@@ -110,7 +110,7 @@ class _TracksTableState extends State<TracksTable> {
       desktopLeadingColumn: const Icon(Icons.album),
       desktopColumnWidths: _desktopColumnWidths,
       desktopOnColumnResize: widget.desktopOnColumnResize,
-      mobileHeaderHeight: MediaLibraryScrollViewBuilderDataProvider(context).padding.top + kMobileHeaderHeight,
+      mobileTopHeight: MediaLibraryScrollViewBuilderDataProvider(context).padding.top + kMobileHeaderHeight,
       mobileSliverList: widget.mobileSliverList,
       mobileDisplayLabel: widget.mobileDisplayLabel,
       mobileLabelTextStyle: scrollViewBuilderHelperData.labelTextStyle,

@@ -38,8 +38,11 @@ class _ArtistItemState extends State<ArtistItem> {
   String get _title => widget.artist.artist.isNotEmpty ? widget.artist.artist : kDefaultArtist;
 
   Future<void> navigate() async {
-    final tracks = await context.read<MediaLibrary>().tracksFromArtist(widget.artist);
-    final albums = await context.read<MediaLibrary>().albumsFromArtist(widget.artist);
+    final [tracks, featuredTracks, albums] = await Future.wait([
+      context.read<MediaLibrary>().tracksFromArtist(widget.artist),
+      context.read<MediaLibrary>().featuredTracksFromArtist(widget.artist),
+      context.read<MediaLibrary>().albumsFromArtist(widget.artist),
+    ]);
 
     List<Color>? palette;
     if (isMaterial2) {
@@ -55,8 +58,9 @@ class _ArtistItemState extends State<ArtistItem> {
       '/$kMediaLibraryPath/$kArtistPath',
       extra: ArtistPathExtra(
         artist: widget.artist,
-        tracks: tracks,
-        albums: albums,
+        tracks: tracks as List<Track>,
+        featuredTracks: featuredTracks as List<Track>,
+        albums: albums as List<Album>,
         palette: palette,
       ),
     );
@@ -269,8 +273,14 @@ class _ArtistItemState extends State<ArtistItem> {
                               palette = result.colors?.toList();
                             }
 
-                            tracks = await context.read<MediaLibrary>().tracksFromArtist(widget.artist);
-                            albums = await context.read<MediaLibrary>().albumsFromArtist(widget.artist);
+                            final [artistTracks, artistFeaturedTracks, artistAlbums] = await Future.wait([
+                              context.read<MediaLibrary>().tracksFromArtist(widget.artist),
+                              context.read<MediaLibrary>().featuredTracksFromArtist(widget.artist),
+                              context.read<MediaLibrary>().albumsFromArtist(widget.artist),
+                            ]);
+                            tracks = artistTracks as List<Track>;
+                            featuredTracks = artistFeaturedTracks as List<Track>;
+                            albums = artistAlbums as List<Album>;
 
                             await precacheImage(cover(item: widget.artist, cacheWidth: kCoverCacheWidth), context);
 
@@ -289,6 +299,7 @@ class _ArtistItemState extends State<ArtistItem> {
               return ArtistScreen(
                 artist: widget.artist,
                 tracks: tracks!,
+                featuredTracks: featuredTracks!,
                 albums: albums!,
                 palette: palette,
               );
@@ -326,6 +337,7 @@ class _ArtistItemState extends State<ArtistItem> {
   }
 
   static List<Track>? tracks;
+  static List<Track>? featuredTracks;
   static List<Album>? albums;
   static List<Color>? palette;
 }

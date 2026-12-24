@@ -49,7 +49,7 @@ class _FoldersScreenState extends State<FoldersScreen> {
     return null;
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildTop(BuildContext context) {
     if (isDesktop) {
       return const SizedBox(
         height: kDesktopHeaderHeight,
@@ -109,7 +109,7 @@ class _FoldersScreenState extends State<FoldersScreen> {
         initialLabel: '.',
         initialDirectories: FileSystemMediaLibrary.instance.directories.toList(),
         columns: columns,
-        headerBuilder: _buildHeader,
+        topBuilder: _buildTop,
         emptyBuilder: _buildEmpty,
         itemBuilder: (context, entity) {
           final track = _getTrack(mediaLibrary, entity);
@@ -195,7 +195,7 @@ class _FoldersScreenState extends State<FoldersScreen> {
           return _getTrack(mediaLibrary, entity) != null;
         },
         padding: MediaLibraryScrollViewBuilderDataProvider(context).padding,
-        headerHeight: isDesktop ? kDesktopHeaderHeight : kMobileHeaderHeight,
+        topHeight: isDesktop ? kDesktopHeaderHeight : kMobileHeaderHeight,
         desktopColumnWidths: _desktopColumnWidths,
         desktopOnColumnResize: (widths) {
           _desktopColumnWidthsDebouncer.run(() {

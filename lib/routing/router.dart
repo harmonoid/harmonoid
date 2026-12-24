@@ -178,6 +178,7 @@ final router = GoRouter(
                   child: ArtistScreen(
                     artist: extra.artist,
                     tracks: extra.tracks,
+                    featuredTracks: extra.featuredTracks,
                     albums: extra.albums,
                     palette: extra.palette,
                   ),

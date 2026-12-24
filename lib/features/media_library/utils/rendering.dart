@@ -49,8 +49,9 @@ Future<void> navigateToAlbum(BuildContext context, AlbumLookupKey key) async {
 Future<void> navigateToArtist(BuildContext context, ArtistLookupKey key) async {
   final artist = context.read<MediaLibrary>().lookupArtist(key);
   if (artist != null) {
-    final [tracks, albums] = await Future.wait([
+    final [tracks, featuredTracks, albums] = await Future.wait([
       context.read<MediaLibrary>().tracksFromArtist(artist),
+      context.read<MediaLibrary>().featuredTracksFromArtist(artist),
       context.read<MediaLibrary>().albumsFromArtist(artist),
     ]);
 
@@ -69,6 +70,7 @@ Future<void> navigateToArtist(BuildContext context, ArtistLookupKey key) async {
       extra: ArtistPathExtra(
         artist: artist,
         tracks: tracks as List<Track>,
+        featuredTracks: featuredTracks as List<Track>,
         albums: albums as List<Album>,
         palette: palette,
       ),

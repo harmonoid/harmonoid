@@ -17,17 +17,20 @@ import 'package:harmonoid/features/media_library/utils/constants.dart';
 import 'package:harmonoid/utils/constants.dart';
 import 'package:harmonoid/utils/dimensions.dart';
 import 'package:harmonoid/utils/rendering.dart';
+import 'package:harmonoid/utils/widgets.dart';
 import 'package:harmonoid/features/media_library/state/media_library_scroll_view_builder_data_provider.dart';
 
 class ArtistScreen extends StatefulWidget {
   final Artist artist;
   final List<Track> tracks;
+  final List<Track> featuredTracks;
   final List<Album> albums;
   final List<Color>? palette;
   const ArtistScreen({
     super.key,
     required this.artist,
     required this.tracks,
+    required this.featuredTracks,
     required this.albums,
     this.palette,
   });
@@ -50,6 +53,7 @@ class _ArtistScreenState extends State<ArtistScreen> {
   };
 
   late final _tracks = widget.tracks;
+  late final _featuredTracks = widget.featuredTracks;
   late final _albums = widget.albums;
   TracksMenuProvider get _tracksMenuProvider => TracksMenuProvider(context, _tracks);
   String get _title => widget.artist.artist.isEmpty ? kDefaultArtist : widget.artist.artist;
@@ -77,6 +81,12 @@ class _ArtistScreenState extends State<ArtistScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Primary & featured tracks, each preceded by a null header row.
+    final rows = [
+      null,
+      ..._tracks,
+      if (_featuredTracks.isNotEmpty) ...[null, ..._featuredTracks],
+    ];
     return HeroContentScreen(
       mergeHeroAndContent: false,
       palette: widget.palette,
@@ -166,38 +176,46 @@ class _ArtistScreenState extends State<ArtistScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
         ),
         ListItemTable(
+          headerBuilder: (context, i, h) => SubHeader(i == 0 ? Localization.instance.PRIMARY : Localization.instance.FEATURED, height: h),
+          isItemHeader: (i) => rows[i] == null,
           columns: [Localization.instance.TRACK, Localization.instance.ALBUM],
-          itemCount: _tracks.length,
+          itemCount: rows.length,
           itemBuilder: (context, i) => ListItemData(
             key: ValueKey(i.toString()),
             children: [
-              _tracks[i].toTitleTappableText(),
-              _tracks[i].toAlbumTappableText(context),
+              rows[i]!.toTitleTappableText(),
+              rows[i]!.toAlbumTappableText(context),
             ],
           ),
-          leadingBuilder: (context, i) => _tracks[i].trackNumber == 0 ? kDefaultTrackNumber : _tracks[i].trackNumber,
-          popupMenuBuilder: (context, i) => TrackMenuProvider(context, _tracks[i]).getPopupMenuItems(),
-          onItemPressed: (context, i) => MediaPlayer.instance.open(_tracks.map((e) => e.toPlayable()), index: i),
+          leadingBuilder: (context, i) => rows[i]!.trackNumber == 0 ? kDefaultTrackNumber : rows[i]!.trackNumber,
+          popupMenuBuilder: (context, i) => TrackMenuProvider(context, rows[i]!).getPopupMenuItems(),
+          onItemPressed: (context, i) => MediaPlayer.instance.open(rows.nonNulls.map((e) => e.toPlayable()), index: rows.take(i).nonNulls.length),
           onPopupMenuItemSelected: (context, i, result) async {
-            await TrackMenuProvider(context, _tracks[i]).handlePopupMenuAction(
+            await TrackMenuProvider(context, rows[i]!).handlePopupMenuAction(
               result,
               recursivelyPopNavigatorOnDeleteIf: () => context.read<MediaLibrary>().tracksFromArtist(widget.artist).then((value) => value.isEmpty),
             );
             // NOTE: The track could've been deleted, so we need to check & update the list.
-            final tracks = await context.read<MediaLibrary>().tracksFromArtist(widget.artist);
+            final [tracks, featuredTracks] = await Future.wait([
+              context.read<MediaLibrary>().tracksFromArtist(widget.artist),
+              context.read<MediaLibrary>().featuredTracksFromArtist(widget.artist),
+            ]);
             setState(() {
               _tracks
                 ..clear()
                 ..addAll(tracks);
+              _featuredTracks
+                ..clear()
+                ..addAll(featuredTracks);
             });
           },
           showItemSelection: isDesktop || mediaLibrarySelectedTracks.value.isNotEmpty,
-          isItemSelected: (i) => mediaLibrarySelectedTracks.value.contains(_tracks[i]),
+          isItemSelected: (i) => mediaLibrarySelectedTracks.value.contains(rows[i]!),
           onItemSelected: (context, i, value) {
             if (value) {
-              mediaLibrarySelectedTracks.value = {...mediaLibrarySelectedTracks.value, _tracks[i]};
+              mediaLibrarySelectedTracks.value = {...mediaLibrarySelectedTracks.value, rows[i]!};
             } else {
-              mediaLibrarySelectedTracks.value = mediaLibrarySelectedTracks.value.difference({_tracks[i]});
+              mediaLibrarySelectedTracks.value = mediaLibrarySelectedTracks.value.difference({rows[i]!});
             }
           },
           itemSelectionChangeNotifier: mediaLibrarySelectedTracks,

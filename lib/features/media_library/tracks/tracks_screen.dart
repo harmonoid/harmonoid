@@ -30,7 +30,7 @@ class TracksScreenState extends State<TracksScreen> {
     _desktopColumnWidthsDebouncer.dispose();
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildTop(BuildContext context) {
     if (isDesktop) {
       return Container(
         height: kDesktopHeaderHeight,
@@ -60,7 +60,7 @@ class TracksScreenState extends State<TracksScreen> {
               TrackViewType.list => TracksTable(
                 key: const PageStorageKey(TracksScreen),
                 tracks: mediaLibrary.tracks,
-                headerBuilder: _buildHeader,
+                topBuilder: _buildTop,
                 desktopOnColumnResize: (widths) {
                   _desktopColumnWidthsDebouncer.run(() {
                     Configuration.instance.set(desktopMediaLibraryTracksScreenColumnWidths: widths);

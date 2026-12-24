@@ -98,6 +98,7 @@ class LocalizationBase extends Values {
     EXIT_NOW_PLAYING = map['EXIT_NOW_PLAYING']!;
     EXIT_SUBTITLE = map['EXIT_SUBTITLE']!;
     EXIT_TITLE = map['EXIT_TITLE']!;
+    FEATURED = map['FEATURED']!;
     FILE = map['FILE']!;
     FILES = map['FILES']!;
     FILE_INFORMATION = map['FILE_INFORMATION']!;
@@ -238,6 +239,7 @@ class LocalizationBase extends Values {
     PLAY_URL_SUBTITLE = map['PLAY_URL_SUBTITLE']!;
     PREAMP_GAIN = map['PREAMP_GAIN']!;
     PREVIOUS = map['PREVIOUS']!;
+    PRIMARY = map['PRIMARY']!;
     PRIVACY = map['PRIVACY']!;
     PROCEED = map['PROCEED']!;
     PROPERTY = map['PROPERTY']!;

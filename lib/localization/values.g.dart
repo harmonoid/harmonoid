@@ -93,6 +93,7 @@ class Values {
   late String EXIT_NOW_PLAYING;
   late String EXIT_SUBTITLE;
   late String EXIT_TITLE;
+  late String FEATURED;
   late String FILE;
   late String FILES;
   late String FILE_INFORMATION;
@@ -233,6 +234,7 @@ class Values {
   late String PLAY_URL_SUBTITLE;
   late String PREAMP_GAIN;
   late String PREVIOUS;
+  late String PRIMARY;
   late String PRIVACY;
   late String PROCEED;
   late String PROPERTY;
