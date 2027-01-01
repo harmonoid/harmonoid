@@ -81,14 +81,15 @@ class _ArtistScreenState extends State<ArtistScreen> {
   @override
   Widget build(BuildContext context) {
     final tracks = [..._tracks, ..._featuredTracks];
-    // Primary & featured tracks, each preceded by a null header row.
+    // Primary & featured tracks, each preceded by a null header row if featured tracks exist.
     final rows = [
-      null,
-      ..._tracks,
       if (_featuredTracks.isNotEmpty) ...[
         null,
+        ..._tracks,
+        null,
         ..._featuredTracks,
-      ],
+      ] else
+        ..._tracks,
     ];
     final featuredHeaderIndex = _tracks.length + 1;
     return HeroContentScreen(
@@ -205,7 +206,7 @@ class _ArtistScreenState extends State<ArtistScreen> {
           ),
           leadingBuilder: (context, i) => rows[i]!.trackNumber == 0 ? kDefaultTrackNumber : rows[i]!.trackNumber,
           popupMenuBuilder: (context, i) => TrackMenuProvider(context, rows[i]!).getPopupMenuItems(),
-          onItemPressed: (context, i) => MediaPlayer.instance.open(tracks.map((e) => e.toPlayable()), index: i < featuredHeaderIndex ? i - 1 : i - 2),
+          onItemPressed: (context, i) => MediaPlayer.instance.open(tracks.map((e) => e.toPlayable()), index: _featuredTracks.isEmpty ? i : (i < featuredHeaderIndex ? i - 1 : i - 2)),
           onPopupMenuItemSelected: (context, i, result) async {
             await TrackMenuProvider(context, rows[i]!).handlePopupMenuAction(
               result,
