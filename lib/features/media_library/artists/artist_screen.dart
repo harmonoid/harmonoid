@@ -17,7 +17,6 @@ import 'package:harmonoid/features/media_library/utils/constants.dart';
 import 'package:harmonoid/utils/constants.dart';
 import 'package:harmonoid/utils/dimensions.dart';
 import 'package:harmonoid/utils/rendering.dart';
-import 'package:harmonoid/utils/widgets.dart';
 import 'package:harmonoid/features/media_library/state/media_library_scroll_view_builder_data_provider.dart';
 
 class ArtistScreen extends StatefulWidget {
@@ -81,12 +80,17 @@ class _ArtistScreenState extends State<ArtistScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final tracks = [..._tracks, ..._featuredTracks];
     // Primary & featured tracks, each preceded by a null header row.
     final rows = [
       null,
       ..._tracks,
-      if (_featuredTracks.isNotEmpty) ...[null, ..._featuredTracks],
+      if (_featuredTracks.isNotEmpty) ...[
+        null,
+        ..._featuredTracks,
+      ],
     ];
+    final featuredHeaderIndex = _tracks.length + 1;
     return HeroContentScreen(
       mergeHeroAndContent: false,
       palette: widget.palette,
@@ -106,7 +110,9 @@ class _ArtistScreenState extends State<ArtistScreen> {
                       elevation: Theme.of(context).cardTheme.elevation ?? kDefaultCardElevation,
                       child: Padding(
                         padding: const EdgeInsets.all(8.0),
-                        child: ClipOval(child: ArtistImage(artist: widget.artist, cacheWidth: kCoverCacheWidth)),
+                        child: ClipOval(
+                          child: ArtistImage(artist: widget.artist, cacheWidth: kCoverCacheWidth),
+                        ),
                       ),
                     ),
                   ),
@@ -123,7 +129,9 @@ class _ArtistScreenState extends State<ArtistScreen> {
         if (isMobile) {
           return Stack(
             children: [
-              Positioned.fill(child: ArtistImage(artist: widget.artist, cacheWidth: kCoverCacheWidth)),
+              Positioned.fill(
+                child: ArtistImage(artist: widget.artist, cacheWidth: kCoverCacheWidth),
+              ),
               Positioned(
                 left: 20.0,
                 bottom: 20.0,
@@ -176,7 +184,15 @@ class _ArtistScreenState extends State<ArtistScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
         ),
         ListItemTable(
-          headerBuilder: (context, i, h) => SubHeader(i == 0 ? Localization.instance.PRIMARY : Localization.instance.FEATURED, height: h),
+          headerBuilder: (context, i, h) => Container(
+            alignment: Alignment.centerLeft,
+            height: h,
+            padding: EdgeInsets.only(left: h + 8.0, right: 8.0),
+            child: Text(
+              i == 0 ? Localization.instance.PRIMARY : Localization.instance.FEATURED,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ),
           isItemHeader: (i) => rows[i] == null,
           columns: [Localization.instance.TRACK, Localization.instance.ALBUM],
           itemCount: rows.length,
@@ -189,7 +205,7 @@ class _ArtistScreenState extends State<ArtistScreen> {
           ),
           leadingBuilder: (context, i) => rows[i]!.trackNumber == 0 ? kDefaultTrackNumber : rows[i]!.trackNumber,
           popupMenuBuilder: (context, i) => TrackMenuProvider(context, rows[i]!).getPopupMenuItems(),
-          onItemPressed: (context, i) => MediaPlayer.instance.open(rows.nonNulls.map((e) => e.toPlayable()), index: rows.take(i).nonNulls.length),
+          onItemPressed: (context, i) => MediaPlayer.instance.open(tracks.map((e) => e.toPlayable()), index: i < featuredHeaderIndex ? i - 1 : i - 2),
           onPopupMenuItemSelected: (context, i, result) async {
             await TrackMenuProvider(context, rows[i]!).handlePopupMenuAction(
               result,
