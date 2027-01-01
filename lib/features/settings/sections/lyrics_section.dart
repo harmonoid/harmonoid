@@ -67,10 +67,11 @@ class _LyricsSectionState extends State<LyricsSection> {
           ),
         SubscriptionReveal(
           blur: false,
+          feature: SubscriptionFeature.lyricsTranslation,
           child: Consumer<SubscriptionNotifier>(
             builder: (context, subscriptionNotifier, _) {
               final selected = LyricsNotifier.instance.translationLanguageGlobal;
-              final subtitle = subscriptionNotifier.state is! SubscriptionValid || selected.code.isEmpty ? Localization.instance.OFF : selected.name;
+              final subtitle = !subscriptionNotifier.state.hasFeature(SubscriptionFeature.lyricsTranslation) || selected.code.isEmpty ? Localization.instance.OFF : selected.name;
               return ListItem(
                 leading: const CircleAvatar(child: Icon(Icons.translate)),
                 title: Localization.instance.LYRICS_TRANSLATION,

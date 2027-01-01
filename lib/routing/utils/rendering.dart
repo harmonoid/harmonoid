@@ -9,10 +9,9 @@ MaterialTransitionPage<T> buildPageWithDefaultTransition<T>({
   required BuildContext context,
   required GoRouterState state,
   required Widget child,
-  ValueKey? key,
 }) {
   return MaterialTransitionPage<T>(
-    key: key ?? state.pageKey,
+    key: state.pageKey,
     child: child,
   );
 }
@@ -21,10 +20,9 @@ CustomTransitionPage<T> buildPageWithSharedAxisTransition<T>({
   required BuildContext context,
   required GoRouterState state,
   required Widget child,
-  ValueKey? key,
 }) {
   return CustomTransitionPage<T>(
-    key: key ?? state.pageKey,
+    key: state.pageKey,
     child: child,
     transitionDuration: Theme.of(context).extension<AnimationDuration>()?.medium ?? Duration.zero,
     reverseTransitionDuration: Theme.of(context).extension<AnimationDuration>()?.medium ?? Duration.zero,

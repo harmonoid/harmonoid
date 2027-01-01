@@ -172,7 +172,7 @@ class _PlusSectionState extends State<PlusSection> {
                         return Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8.0),
                           child: Checkbox(
-                            value: notifier.state is SubscriptionValid,
+                            value: notifier.state.hasFeature(SubscriptionFeature.lyricsTranslation),
                             onChanged: (_) {},
                           ),
                         );

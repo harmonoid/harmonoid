@@ -133,7 +133,6 @@ final router = GoRouter(
                       context: context,
                       state: state,
                       child: SearchScreen(query: query),
-                      key: ValueKey(state.uri.toString()),
                     );
                   },
                 ),

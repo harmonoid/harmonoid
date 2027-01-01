@@ -496,7 +496,7 @@ class LyricsNotifier extends ChangeNotifier {
 
     if (localCurrent == null || localCurrentDuration == null) return;
 
-    if ((lyrics.isEmpty || localTranslationLanguage.code.isEmpty || subscriptionNotifier?.state is! SubscriptionValid) && _isCurrentGuard(localCurrent, localCurrentDuration)) {
+    if ((lyrics.isEmpty || localTranslationLanguage.code.isEmpty || !(subscriptionNotifier?.state.hasFeature(SubscriptionFeature.lyricsTranslation) ?? false)) && _isCurrentGuard(localCurrent, localCurrentDuration)) {
       translationLoading = false;
       translation = [];
       notifyListeners();

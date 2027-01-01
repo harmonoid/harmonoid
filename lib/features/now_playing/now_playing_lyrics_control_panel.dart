@@ -215,10 +215,11 @@ class NowPlayingLyricsControlPanelState extends State<NowPlayingLyricsControlPan
     return Consumer2<LyricsNotifier, SubscriptionNotifier>(
       builder: (context, lyricsNotifier, subscriptionNotifier, _) {
         final selected = lyricsNotifier.translationLanguage;
-        final selectedName = subscriptionNotifier.state is! SubscriptionValid || selected.code.isEmpty ? Localization.instance.OFF : selected.name;
+        final selectedName = !subscriptionNotifier.state.hasFeature(SubscriptionFeature.lyricsTranslation) || selected.code.isEmpty ? Localization.instance.OFF : selected.name;
         final value = lyricsNotifier.translationLanguageTrack == null ? '${Localization.instance.GLOBAL} ($selectedName)' : selectedName;
         return SubscriptionReveal(
           blur: false,
+          feature: SubscriptionFeature.lyricsTranslation,
           child: InkWell(
             onTap: () => _showTrackTranslationLanguageSelection(),
             child: Container(

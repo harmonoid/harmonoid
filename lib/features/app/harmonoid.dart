@@ -31,7 +31,6 @@ import 'package:harmonoid/features/media_library/tracks/state/tracks_notifier.da
 import 'package:harmonoid/features/media_library/utils/rendering.dart';
 import 'package:harmonoid/features/media_library/media_library_inaccessible_directories_screen.dart';
 import 'package:harmonoid/features/media_library/mobile/mobile_media_library_search_bar.dart';
-import 'package:harmonoid/features/media_library/tag_editor/tag_editor_demo.dart';
 import 'package:harmonoid/routing/router.dart';
 import 'package:harmonoid/features/update/state/update_notifier.dart';
 import 'package:harmonoid/features/user/login/login.dart';
@@ -160,6 +159,7 @@ class HarmonoidAppState extends State<HarmonoidApp> with WidgetsBindingObserver 
                 }
                 return null;
               },
+              showMessage: (title, subtitle) => showMessage(context, title, subtitle),
               showLogin: () => showLogin(context),
               onSubscriptionUpdate: (state) => subscriptionNotifierOnSubscriptionUpdate(context, state),
               onSubscriptionActivate: (state) => subscriptionNotifierOnSubscriptionActivate(context, state),
@@ -172,7 +172,6 @@ class HarmonoidAppState extends State<HarmonoidApp> with WidgetsBindingObserver 
               },
               onLicenseTap: () => launchUrlString(kLicenseUrl),
               onPrivacyTap: () => launchUrlString(kPrivacyUrl),
-              showTagEditorDemo: () => showTagEditorDemo(context),
             ),
           ),
         ),
