@@ -64,32 +64,32 @@ dependencies:
   media_kit:
     git:
       url: https://github.com/alexmercerind/media-kit.git
-      ref: 584d36da3c2a7a8a5a828b9a57811b39c4518e20
+      ref: 51dff14e2bc910624c39da511ebe8d4eddda327f
       path: media_kit
   media_kit_libs_android_audio:
     git:
       url: https://github.com/alexmercerind/media-kit.git
-      ref: 584d36da3c2a7a8a5a828b9a57811b39c4518e20
+      ref: 51dff14e2bc910624c39da511ebe8d4eddda327f
       path: libs/android/media_kit_libs_android_audio
   media_kit_libs_ios_audio:
     git:
       url: https://github.com/alexmercerind/media-kit.git
-      ref: 584d36da3c2a7a8a5a828b9a57811b39c4518e20
+      ref: 51dff14e2bc910624c39da511ebe8d4eddda327f
       path: libs/ios/media_kit_libs_ios_audio
   media_kit_libs_linux:
     git:
       url: https://github.com/alexmercerind/media-kit.git
-      ref: 584d36da3c2a7a8a5a828b9a57811b39c4518e20
+      ref: 51dff14e2bc910624c39da511ebe8d4eddda327f
       path: libs/linux/media_kit_libs_linux
   media_kit_libs_macos_audio:
     git:
       url: https://github.com/alexmercerind/media-kit.git
-      ref: 584d36da3c2a7a8a5a828b9a57811b39c4518e20
+      ref: 51dff14e2bc910624c39da511ebe8d4eddda327f
       path: libs/macos/media_kit_libs_macos_audio
   media_kit_libs_windows_audio:
     git:
       url: https://github.com/alexmercerind/media-kit.git
-      ref: 584d36da3c2a7a8a5a828b9a57811b39c4518e20
+      ref: 51dff14e2bc910624c39da511ebe8d4eddda327f
       path: libs/windows/media_kit_libs_windows_audio
   media_library:
     path: external/media_library
@@ -140,7 +140,7 @@ dependency_overrides:
   media_kit:
     git:
       url: https://github.com/alexmercerind/media-kit.git
-      ref: 584d36da3c2a7a8a5a828b9a57811b39c4518e20
+      ref: 51dff14e2bc910624c39da511ebe8d4eddda327f
       path: media_kit
   # https://github.com/Baseflow/flutter-permission-handler/issues/983
   # https://github.com/Baseflow/flutter-permission-handler/issues/1034
