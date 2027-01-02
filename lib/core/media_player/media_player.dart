@@ -469,8 +469,8 @@ final class MediaPlayer extends ChangeNotifier {
     if (Platform.isMacOS) {
       await platform.setProperty('ao', 'coreaudio');
     }
-    if (Platform.isMacOS) {
-      // I think I added this to make crossfade work on macOS. Remove if it works well without this.
+    if (!Platform.isIOS) {
+      // Does not work with --ao=audiounit.
       await platform.setProperty('audio-stream-silence', 'yes');
     }
     if (Platform.isLinux) {
